@@ -315,6 +315,12 @@ void proofps_dd::GUI::shutdown()
         m_pEventsPlayerApChange = nullptr;
     }
 
+    if (m_pEventsPlayerFiatMoneyChange)
+    {
+        delete m_pEventsPlayerFiatMoneyChange;
+        m_pEventsPlayerFiatMoneyChange = nullptr;
+    }
+
     if (m_pEventsPlayerHpChange)
     {
         delete m_pEventsPlayerHpChange;
@@ -586,6 +592,11 @@ proofps_dd::EventLister<>* proofps_dd::GUI::getPlayerApChangeEvents()
     return m_pEventsPlayerApChange;
 }
 
+proofps_dd::EventLister<>* proofps_dd::GUI::getPlayerFiatMoneyChangeEvents()
+{
+    return m_pEventsPlayerFiatMoneyChange;
+}
+
 proofps_dd::EventLister<>* proofps_dd::GUI::getPlayerAmmoChangeEvents()
 {
     return m_pEventsPlayerAmmoChange;
@@ -742,6 +753,7 @@ proofps_dd::EventLister<>* proofps_dd::GUI::m_pEventsItemPickup = nullptr;
 proofps_dd::EventLister<>* proofps_dd::GUI::m_pEventsPlayerInventoryChange = nullptr;
 proofps_dd::EventLister<>* proofps_dd::GUI::m_pEventsPlayerHpChange = nullptr;
 proofps_dd::EventLister<>* proofps_dd::GUI::m_pEventsPlayerApChange = nullptr;
+proofps_dd::EventLister<>* proofps_dd::GUI::m_pEventsPlayerFiatMoneyChange = nullptr;
 proofps_dd::EventLister<>* proofps_dd::GUI::m_pEventsPlayerAmmoChange = nullptr;
 proofps_dd::ServerEventLister* proofps_dd::GUI::m_pEventsServer = nullptr;
 PureObject3D* proofps_dd::GUI::m_pObjLoadingScreenBg = nullptr;
@@ -3763,6 +3775,7 @@ void proofps_dd::GUI::drawCurrentPlayerInfo(const proofps_dd::Player& player)
                 //fStartY,
                 ImGui::GetCursorPos().y - 2 * fYdiffBetweenRows,
                 sFiatMoneyAsInteger);
+            updatePlayerFiatMoneyChangeEvents();
         }
     }
 
@@ -4159,6 +4172,53 @@ void proofps_dd::GUI::updatePlayerApChangeEvents()
             ImGui::GetCursorPos().x,
             ImGui::GetCursorPos().y,
             (nApChange >= 0) ? ("+" + elem.m_event.m_str + "%") : (elem.m_event.m_str + "%"));
+
+        ImGui::PopStyleColor();
+
+        i = eventsQ.prev_index(i);
+    }
+}
+
+void proofps_dd::GUI::updatePlayerFiatMoneyChangeEvents()
+{
+    // TODO: very bad: this is basically redundant copy of updatePlayerHpChangeEvents()
+
+    assert(m_pEventsPlayerFiatMoneyChange);  // initialize() created it before configuring drawDearImGuiCb() to be the callback for PURE
+
+    m_pEventsPlayerFiatMoneyChange->update();
+
+    // TODO: move this draw logic to new class NumericChangeEventLister::draw(), after DrawableEventLister class is already implemented!
+
+    auto& eventsQ = m_pEventsPlayerFiatMoneyChange->getEvents();
+    size_t i = eventsQ.rbegin_index();
+    for (size_t n = 0; n < eventsQ.size(); n++)
+    {
+        ImGui::SameLine();
+
+        const auto& elem = eventsQ.underlying_array()[i];
+
+        // We use stol() only for determining color of text, so in case of exception we just use default color, not a critical error.
+        // In the future, NumericChangeEventLister won't need this because addItem() will accept numbers.
+        int nValueChange = 0;
+        try
+        {
+            nValueChange = static_cast<int>(std::stol(elem.m_event.m_str));
+        }
+        catch (const std::exception&) {}
+
+        /* value of 0 will be red, but anyway we don't expect 0 to be in this container since it is about CHANGES */
+        // note that we put only positive changes into this event list, but anyway I leave the code handle non-positive as well
+        ImGui::PushStyleColor(
+            ImGuiCol_Text,
+            (nValueChange > 0) ?
+            ImVec4(0.0f, 1.0f, 0.0f, 1.0f) :
+            ImVec4(1.0f, 0.0f, 0.0f, 1.0f)
+        );
+
+        drawTextHighlighted(
+            ImGui::GetCursorPos().x,
+            ImGui::GetCursorPos().y,
+            "$ " + ((nValueChange >= 0) ? ("+" + elem.m_event.m_str) : elem.m_event.m_str));
 
         ImGui::PopStyleColor();
 
@@ -5567,6 +5627,7 @@ bool proofps_dd::GUI::init2dObjects(const float& fScalingFactor)
     m_pEventsPlayerInventoryChange = new EventLister(3 /* time limit secs */, 3 /* event count limit */, Orientation::Horizontal);
     m_pEventsPlayerHpChange = new EventLister(3 /* time limit secs */, 3 /* event count limit */, Orientation::Horizontal);
     m_pEventsPlayerApChange = new EventLister(3 /* time limit secs */, 3 /* event count limit */, Orientation::Horizontal);
+    m_pEventsPlayerFiatMoneyChange = new EventLister(3 /* time limit secs */, 3 /* event count limit */, Orientation::Horizontal);
     m_pEventsPlayerAmmoChange = new EventLister(3 /* time limit secs */, 3 /* event count limit */, Orientation::Horizontal);
     m_pEventsServer = new ServerEventLister();
 

@@ -965,12 +965,14 @@ bool proofps_dd::PlayerHandling::handleUserDisconnected(
         assert(m_gui.getPlayerInventoryChangeEvents());
         assert(m_gui.getPlayerHpChangeEvents());
         assert(m_gui.getPlayerApChangeEvents());
+        assert(m_gui.getPlayerFiatMoneyChangeEvents());
         assert(m_gui.getPlayerAmmoChangeEvents());
         m_gui.getDeathKillEvents()->clear();
         m_gui.getItemPickupEvents()->clear();
         m_gui.getPlayerInventoryChangeEvents()->clear();
         m_gui.getPlayerHpChangeEvents()->clear();
         m_gui.getPlayerApChangeEvents()->clear();
+        m_gui.getPlayerFiatMoneyChangeEvents()->clear();
         m_gui.getPlayerAmmoChangeEvents()->clear();
         gameMode.restart(m_pge.getNetwork());
         m_mapPlayers.clear();
@@ -1529,9 +1531,11 @@ bool proofps_dd::PlayerHandling::handleUserUpdateFromServer(
         // how it is.
         static int nPrevHP = 100;
         static int nPrevAP = 0;
+        static int nPrevFiatMoney = GameMode::nSvRgmInitialFiatBudgetDef;
 
         assert(m_gui.getPlayerHpChangeEvents());
         assert(m_gui.getPlayerApChangeEvents());
+        assert(m_gui.getPlayerFiatMoneyChangeEvents());
         assert(m_gui.getPlayerAmmoChangeEvents());
         assert(m_gui.getPlayerInventoryChangeEvents());
         if (msg.m_bRespawn)
@@ -1539,6 +1543,7 @@ bool proofps_dd::PlayerHandling::handleUserUpdateFromServer(
             // clear out events happened BEFORE respawn
             m_gui.getPlayerHpChangeEvents()->clear();
             m_gui.getPlayerApChangeEvents()->clear();
+            m_gui.getPlayerFiatMoneyChangeEvents()->clear();
             m_gui.getPlayerAmmoChangeEvents()->clear();
             m_gui.getPlayerInventoryChangeEvents()->clear();
         }
@@ -1549,29 +1554,35 @@ bool proofps_dd::PlayerHandling::handleUserUpdateFromServer(
             // Even though Player instances are recreated, this static var remembers, so we need to reset it.
             nPrevHP = 100;
             nPrevAP = 0;
+            nPrevFiatMoney = GameMode::nSvRgmInitialFiatBudgetDef;
         }
         else
         {
             if (std::as_const(player).getHealth() != nPrevHP)
             {
                 const int nHpChange = std::as_const(player).getHealth() - nPrevHP;
-
                 // As of v0.2.8 the max HP is 100, and we should not list +100% as HP change because that is basically respawn, and
                 // when it happens, it is obvious to the player so don't make HP change event for that.
                 if (nHpChange < 100)
                 {
                     m_gui.getPlayerHpChangeEvents()->addEvent(std::to_string(nHpChange));
                 }
-
                 nPrevHP = std::as_const(player).getHealth();
             }
+
             if (std::as_const(player).getArmor() != nPrevAP)
             {
                 const int nApChange = std::as_const(player).getArmor() - nPrevAP;
-
                 m_gui.getPlayerApChangeEvents()->addEvent(std::to_string(nApChange));
-
                 nPrevAP = std::as_const(player).getArmor();
+            }
+
+            const int nCurrentFiatMoney = static_cast<int>(std::truncf(std::as_const(player).getFiatMoney()));
+            if (nCurrentFiatMoney != nPrevFiatMoney)
+            {
+                const int nValueChange = nCurrentFiatMoney - nPrevFiatMoney;
+                m_gui.getPlayerFiatMoneyChangeEvents()->addEvent(std::to_string(nValueChange));
+                nPrevFiatMoney = nCurrentFiatMoney;
             }
         }
     }

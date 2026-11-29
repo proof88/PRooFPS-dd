@@ -764,6 +764,7 @@ void proofps_dd::PRooFPSddPGE::disconnect(bool bExitFromGameSession, const std::
     m_gui.getItemPickupEvents()->clear();
     m_gui.getPlayerHpChangeEvents()->clear();
     m_gui.getPlayerApChangeEvents()->clear();
+    m_gui.getPlayerFiatMoneyChangeEvents()->clear();
     m_gui.getPlayerAmmoChangeEvents()->clear();
     m_gui.getXHair()->hide();
     m_gui.getMinimap()->hide();

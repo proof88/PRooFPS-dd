@@ -165,6 +165,7 @@ namespace proofps_dd
         EventLister<>* getPlayerInventoryChangeEvents();
         EventLister<>* getPlayerHpChangeEvents();
         EventLister<>* getPlayerApChangeEvents();
+        EventLister<>* getPlayerFiatMoneyChangeEvents();
         EventLister<>* getPlayerAmmoChangeEvents();
         ServerEventLister* getServerEvents();
         static void showGameObjectives();
@@ -226,6 +227,7 @@ namespace proofps_dd
         static EventLister<>* m_pEventsPlayerInventoryChange;
         static EventLister<>* m_pEventsPlayerHpChange;
         static EventLister<>* m_pEventsPlayerApChange;
+        static EventLister<>* m_pEventsPlayerFiatMoneyChange;
         static EventLister<>* m_pEventsPlayerAmmoChange;
         static ServerEventLister* m_pEventsServer;
         static PureObject3D* m_pObjLoadingScreenBg;
@@ -301,6 +303,7 @@ namespace proofps_dd
         static void updateItemPickupEvents();
         static void updatePlayerHpChangeEvents();
         static void updatePlayerApChangeEvents();
+        static void updatePlayerFiatMoneyChangeEvents();
         static void updatePlayerAmmoChangeEvents();
         static void updatePlayerInventoryChangeEvents();
         static void updateServerEvents();
