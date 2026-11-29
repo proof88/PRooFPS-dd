@@ -121,6 +121,7 @@ protected:
         addSubTest("test_handle_jumppad_activated_server", (PFNUNITSUBTEST)&PlayerTest::test_handle_jumppad_activated_server);
         addSubTest("test_handle_jumppad_activated_client", (PFNUNITSUBTEST)&PlayerTest::test_handle_jumppad_activated_client);
         addSubTest("test_handle_team_id_changed", (PFNUNITSUBTEST)&PlayerTest::test_handle_team_id_changed);
+        addSubTest("test_reset_fiat_money", (PFNUNITSUBTEST)&PlayerTest::test_reset_fiat_money);
     }
 
     virtual bool setUp() override
@@ -3350,6 +3351,26 @@ private:
         }
 
         return b;
+    }
+
+    bool test_reset_fiat_money()
+    {
+        const pge_network::PgeNetworkConnectionHandle connHandleExpected = static_cast<pge_network::PgeNetworkConnectionHandle>(12345);
+        const std::string sIpAddr = "192.168.1.12";
+
+        proofps_dd::Player player(m_audio, m_cfgProfiles, m_bullets, m_itemPickupEvents, m_inventoryChangeEvents, m_ammoChangeEvents, *m_engine, m_network, connHandleExpected, sIpAddr);
+
+        player.getFiatMoney() = 400.f;
+        player.getFiatMoney().commit();
+        player.resetFiatMoney();
+
+        return (
+            assertTrue(player.getFiatMoney().isDirty(), "fiat money dirty") &
+            assertEquals(
+                proofps_dd::GameMode::nSvRgmInitialFiatBudgetDef,
+                static_cast<int>(std::truncf(player.getFiatMoney())),
+                "fiat money")
+            ) != 0;
     }
 
 };

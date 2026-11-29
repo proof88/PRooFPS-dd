@@ -603,11 +603,6 @@ void proofps_dd::PlayerHandling::handlePlayerBuyWpnReq(
     }
 
     const auto eSelectedMapItemType = static_cast<MapItemType>(iSelectedBuyingItemType);
-
-    getConsole().EOLn(
-        "PlayerHandling::%s(): connHandleServerSide: %u, name: %s, mapItemType: %d",
-        __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedBuyingItemType);
-
     const auto* const pWpnToBuy = player.getWeaponInstanceByMapItemType(eSelectedMapItemType);
     int nPrice = 0;
     if (pWpnToBuy)

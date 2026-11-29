@@ -12,6 +12,7 @@
 #include "Player.h"
 #include "Config.h"
 #include "Consts.h"
+#include "GameMode.h"
 
 
 static constexpr float SndPlayerLandedDistMin = 6.f;
@@ -765,6 +766,11 @@ const PgeOldNewValue<float>& proofps_dd::Player::getFiatMoney() const
 {
     // m_vecOldNewValues.at() should not throw due to how m_vecOldNewValues is initialized in class
     return std::get<PgeOldNewValue<float>>(m_vecOldNewValues.at(OldNewValueName::OvFiatMoney));
+}
+
+void proofps_dd::Player::resetFiatMoney()
+{
+    getFiatMoney() = GameMode::nSvRgmInitialFiatBudgetDef;
 }
 
 bool& proofps_dd::Player::getRespawnFlag()

@@ -1031,6 +1031,7 @@ void proofps_dd::PRooFPSddPGE::serverRestartGame(const proofps_dd::GameRestartTy
         {
             serverRespawnPlayer(playerPair.second, eRestartType, m_config, getConfigProfiles(), getSmokePool());
         }
+        playerPair.second.resetFiatMoney();
     }
 
     serverRespawnItems();

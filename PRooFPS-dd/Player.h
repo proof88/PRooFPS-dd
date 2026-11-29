@@ -242,6 +242,8 @@ namespace proofps_dd
         PgeOldNewValue<float>& getFiatMoney();
         const PgeOldNewValue<float>& getFiatMoney() const;
 
+        void resetFiatMoney();
+
         bool& getRespawnFlag();
         void respawn(bool bMe, const Weapon& wpnDefaultAvailable, bool bServer);
 
