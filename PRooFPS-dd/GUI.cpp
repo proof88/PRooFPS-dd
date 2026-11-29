@@ -3241,11 +3241,11 @@ void proofps_dd::GUI::drawInGameBuyMenu(
 
     m_pPge->getPure().getWindow().SetCursorVisible(true);
 
-    constexpr char* const szWindowTitle = "Buy";
+    constexpr char* const szWindowTitleTemplate = "Buy | Current Balance: $ ########";
 
     constexpr float fWindowWidthDesired = 500.f;
     // would be good to have this value saved in the class, but for now I'm just copy-pasting it from GUI::initialize():
-    const float fWindowWidthMinPixels = ImGui::CalcTextSize(szWindowTitle).x + 2 * ImGui::GetStyle().WindowPadding.x;
+    const float fWindowWidthMinPixels = ImGui::CalcTextSize(szWindowTitleTemplate).x + 2 * ImGui::GetStyle().WindowPadding.x;
 
     static std::vector<BuyMenuEntry> vecBuyMenuEntries;
     const float fWpnNameMaxLength = buildBuyMenuEntries(vecBuyMenuEntries, itCurrentPlayer);
@@ -3291,11 +3291,10 @@ void proofps_dd::GUI::drawInGameBuyMenu(
     if (ImGui::BeginPopupModal(szWindowMenuName, NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings))
     {
         const float fBeginPosX = ImGui::GetCursorPosX();
-        drawText(fBeginPosX, ImGui::GetCursorPosY(), szWindowTitle);
-        const float fBeginPosY = ImGui::GetCursorPosY();
 
         if (!bHaveWeaponData)
         {
+            drawText(fBeginPosX, ImGui::GetCursorPosY(), "Buy");
             drawText(
                 fBeginPosX,
                 ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled,
@@ -3306,6 +3305,12 @@ void proofps_dd::GUI::drawInGameBuyMenu(
             return; // returning is allowed because EndPopup() is called and colors got reset.
             // return here so we don't need indendation for the false branch.
         }
+
+        static std::stringstream ssTemp;
+        ssTemp.str("");
+        ssTemp << "Buy | Current Balance: $ " << PFL::makePrintFloatShort(itCurrentPlayer->second.getFiatMoney(), 2);
+        drawText(fBeginPosX, ImGui::GetCursorPosY(), ssTemp.str());
+        const float fBeginPosY = ImGui::GetCursorPosY();
 
         bool bCloseThisPopup = false;
 
