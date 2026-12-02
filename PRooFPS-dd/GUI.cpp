@@ -3350,7 +3350,6 @@ void proofps_dd::GUI::drawInGameBuyMenu(
             if (ImGui::Button(menuEntry.m_sLabel.c_str(), ImVec2(fBtnWidth, fBtnHeight)) || ImGui::IsKeyPressed(menuEntry.m_eKeyCode))
             {
                 eBuyingItemType = static_cast<int>(menuEntry.m_itemType);
-                bCloseThisPopup = true;
             }
 
             if (ImGui::IsItemHovered())
@@ -3361,25 +3360,56 @@ void proofps_dd::GUI::drawInGameBuyMenu(
         }
         ImGui::PopStyleVar();
 
-        if (eBuyingItemType != -1)
+        if (eBuyingItemType > -1)
         {
-            bCloseThisPopup = true;
-
-            pge_network::PgePacket pktUserInGameMenuCmd;
-            // it is easier to early return here in case of initPkt() failure so we do it here!
-            if (!proofps_dd::MsgUserInGameMenuCmd::initPkt(pktUserInGameMenuCmd, static_cast<int>(InGameMenuState::Buy)))
+            assert(m_pPlayerHandling);
+            if (MapItem::getCharByMapItemType(static_cast<MapItemType>(eBuyingItemType)) == '\0')
             {
-                getConsole().EOLn("GUI::%s(): initPkt() FAILED at line %d!", __func__, __LINE__);
+                getConsole().EOLn("GUI::%s(): getCharByMapItemType() FAILED for item: %d!", __func__, eBuyingItemType);
                 assert(false);
                 // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
             }
             else
             {
-                // sending selected team id to server automatically exits spectator mode for this player
-                proofps_dd::MsgUserInGameMenuCmd::setBuyMenuSelectedItem(pktUserInGameMenuCmd, eBuyingItemType);
-                // Instead of using sendToServer() of getClient() or inject() of getServer() instances, we use the send() of
-                // their common interface which always points to the initialized instance, which is either client or server.
-                m_pPge->getNetwork().getServerClientInstance()->send(pktUserInGameMenuCmd);
+                const MapItemType eSelectedMapItemType = static_cast<MapItemType>(eBuyingItemType);
+                const auto* const pWpnToBuy = itCurrentPlayer->second.getWeaponInstanceByMapItemType(eSelectedMapItemType);
+                assert(m_pConfig);
+                const int nPrice = m_pPlayerHandling->getItemPriceForPlayer(itCurrentPlayer->second, pWpnToBuy, eSelectedMapItemType, *m_pConfig);
+                if ((itCurrentPlayer->second.getFiatMoney() < nPrice) || (nPrice < 0))
+                {
+                    getConsole().EOLn("GUI::%s(): insufficient funds for item: %d, or invalid price: %d!", __func__, eBuyingItemType, nPrice);
+                    // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
+                }
+                else
+                {
+                    if (!itCurrentPlayer->second.canTakeItemType(eSelectedMapItemType))
+                    {
+                        getConsole().EOLn(
+                            "GUI::%s(): mapItemType: %d, cannot take!", __func__, eSelectedMapItemType);
+                        // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
+                    }
+                    else
+                    {
+                        bCloseThisPopup = true;
+
+                        pge_network::PgePacket pktUserInGameMenuCmd;
+                        // it is easier to early return here in case of initPkt() failure so we do it here!
+                        if (!proofps_dd::MsgUserInGameMenuCmd::initPkt(pktUserInGameMenuCmd, static_cast<int>(InGameMenuState::Buy)))
+                        {
+                            getConsole().EOLn("GUI::%s(): initPkt() FAILED at line %d!", __func__, __LINE__);
+                            assert(false);
+                            // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
+                        }
+                        else
+                        {
+                            // sending selected team id to server automatically exits spectator mode for this player
+                            proofps_dd::MsgUserInGameMenuCmd::setBuyMenuSelectedItem(pktUserInGameMenuCmd, eBuyingItemType);
+                            // Instead of using sendToServer() of getClient() or inject() of getServer() instances, we use the send() of
+                            // their common interface which always points to the initialized instance, which is either client or server.
+                            m_pPge->getNetwork().getServerClientInstance()->send(pktUserInGameMenuCmd);
+                        }
+                    }
+                }
             }
         }
 

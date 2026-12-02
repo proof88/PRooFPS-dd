@@ -67,6 +67,26 @@ int proofps_dd::PlayerHandling::getNonWeaponMapItemPrice(
     }
 }
 
+int proofps_dd::PlayerHandling::getItemPriceForPlayer(
+    proofps_dd::Player& player,
+    const Weapon* pWpnToBuy,
+    const proofps_dd::MapItemType& eMapItemType,
+    const proofps_dd::Config& config)
+{
+    if (pWpnToBuy)
+    {
+        if (pWpnToBuy->isAvailable())
+        {
+            // buy ammo only
+            return pWpnToBuy->getAmmoPrice();
+        }
+        // buy wpn with default ammo
+        return pWpnToBuy->getPrice();
+    }
+    
+    return getNonWeaponMapItemPrice(eMapItemType, config);
+}
+
 
 // ############################## PROTECTED ##############################
 
@@ -604,24 +624,7 @@ void proofps_dd::PlayerHandling::handlePlayerBuyWpnReq(
 
     const auto eSelectedMapItemType = static_cast<MapItemType>(iSelectedBuyingItemType);
     const auto* const pWpnToBuy = player.getWeaponInstanceByMapItemType(eSelectedMapItemType);
-    int nPrice = 0;
-    if (pWpnToBuy)
-    {
-        if (pWpnToBuy->isAvailable())
-        {
-            // buy ammo only
-            nPrice = pWpnToBuy->getAmmoPrice();
-        }
-        else
-        {
-            // buy wpn with default ammo
-            nPrice = pWpnToBuy->getPrice();
-        }
-    }
-    else
-    {
-        nPrice = getNonWeaponMapItemPrice(eSelectedMapItemType, config);
-    }
+    const int nPrice = getItemPriceForPlayer(player, pWpnToBuy, eSelectedMapItemType, config);
 
     if (nPrice < 0)
     {

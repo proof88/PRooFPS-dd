@@ -2179,7 +2179,7 @@ const Weapon* proofps_dd::Player::getWeaponInstanceByMapItemType(const MapItemTy
         const auto it = m_mapItemTypeToWeaponFilename.find(mapItemType);
         if (it == m_mapItemTypeToWeaponFilename.end())
         {
-            getConsole().EOLn("Player::%s(): failed to find weapon by item type %d!", __func__, mapItemType);
+            //getConsole().EOLn("Player::%s(): failed to find weapon by item type %d!", __func__, mapItemType);
             return nullptr;
         }
 
@@ -2194,7 +2194,7 @@ const Weapon* proofps_dd::Player::getWeaponInstanceByMapItemType(const MapItemTy
         return pWpn;
     }
     default:
-        getConsole().EOLn("Player::%s(): failed to find weapon by item type %d!", __func__, mapItemType);
+        //getConsole().EOLn("Player::%s(): failed to find weapon by item type %d!", __func__, mapItemType);
         return nullptr;
     }
 }

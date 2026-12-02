@@ -66,6 +66,11 @@ namespace proofps_dd
         int getNonWeaponMapItemPrice(
             const proofps_dd::MapItemType& eSelectedMapItemType,
             const proofps_dd::Config& config);
+        int getItemPriceForPlayer(
+            proofps_dd::Player& player,
+            const Weapon* pWpnToBuy,
+            const proofps_dd::MapItemType& eMapItemType,
+            const proofps_dd::Config& config);
 
     protected:
 
