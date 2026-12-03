@@ -3230,6 +3230,115 @@ void proofps_dd::GUI::drawNonWeaponItemDetails(
     ImGui::PopFont();
 } // drawNonWeaponItemDetails()
 
+static int getSelectedBuyMenuItemType(
+    const std::vector<proofps_dd::GUI::BuyMenuEntry>& vecBuyMenuEntries,
+    const WeaponManager& playersWpnMgr,
+    const Weapon** wpnShowDetail,
+    proofps_dd::MapItemType& mapItemTypeShowDetail,
+    const float& fBtnWidth,
+    const float& fBtnHeight)
+{
+    if (!wpnShowDetail)
+    {
+        assert(false);
+        return -1;
+    }
+
+    int eBuyingItemType = -1;
+    ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.f, 0.5f));
+    for (const auto& menuEntry : vecBuyMenuEntries)
+    {
+        const Weapon* wpn = nullptr;
+        if (menuEntry.m_sKeyToWpnMgr.empty())
+        {
+            // non-weapon item
+            wpn = nullptr;
+        }
+        else
+        {
+            // weapon item
+            wpn = playersWpnMgr.getWeaponByFilename(menuEntry.m_sKeyToWpnMgr);
+            if (!wpn)
+            {
+                assert(false); // crash in debug
+                continue;
+            }
+        }
+
+        // In case of buttons, remove size argument (ImVec2) to auto-resize.
+        if (ImGui::Button(menuEntry.m_sLabel.c_str(), ImVec2(fBtnWidth, fBtnHeight)) || ImGui::IsKeyPressed(menuEntry.m_eKeyCode, false /* repeat */))
+        {
+            eBuyingItemType = static_cast<int>(menuEntry.m_itemType);
+        }
+
+        if (ImGui::IsItemHovered())
+        {
+            *wpnShowDetail = wpn; // might be null for non-wpn item
+            mapItemTypeShowDetail = menuEntry.m_itemType;
+        }
+    }
+    ImGui::PopStyleVar();
+
+    return eBuyingItemType;
+} // getSelectedBuyMenuItemType()
+
+/**
+* @return True if Buy menu shall be closed, false otherwise.
+*/
+bool proofps_dd::GUI::processSelectedBuyMenuItemType(
+    const int& eBuyingItemType, const proofps_dd::Player& player)
+{
+    if (eBuyingItemType < 0)
+    {
+        // silent ignore
+        return false;
+    }
+
+        
+    if (MapItem::getCharByMapItemType(static_cast<MapItemType>(eBuyingItemType)) == '\0')
+    {
+        getConsole().EOLn("GUI::%s(): getCharByMapItemType() FAILED for item: %d!", __func__, eBuyingItemType);
+        assert(false);
+        return false;
+    }
+
+    const MapItemType eSelectedMapItemType = static_cast<MapItemType>(eBuyingItemType);
+    const auto* const pWpnToBuy = player.getWeaponInstanceByMapItemType(eSelectedMapItemType);
+    assert(m_pConfig);
+    assert(m_pPlayerHandling);
+    const int nPrice = m_pPlayerHandling->getItemPriceForPlayer(player, pWpnToBuy, eSelectedMapItemType, *m_pConfig);
+    if ((player.getFiatMoney() < nPrice) || (nPrice < 0))
+    {
+        assert(m_pPge);
+        assert(m_pSounds);
+        m_pPge->getAudio().playSound(m_pSounds->m_sndBuyMenuItemUnavailable);
+        getConsole().EOLn("GUI::%s(): insufficient funds for item: %d, or invalid price: %d!", __func__, eBuyingItemType, nPrice);
+        return false;
+    }
+
+    if (!player.canTakeItemType(eSelectedMapItemType))
+    {
+        getConsole().EOLn(
+            "GUI::%s(): mapItemType: %d, cannot take!", __func__, eSelectedMapItemType);
+        return false;
+    }
+
+    pge_network::PgePacket pktUserInGameMenuCmd;
+    if (!proofps_dd::MsgUserInGameMenuCmd::initPkt(pktUserInGameMenuCmd, static_cast<int>(InGameMenuState::Buy)))
+    {
+        getConsole().EOLn("GUI::%s(): initPkt() FAILED at line %d!", __func__, __LINE__);
+        assert(false);
+        return false;
+    }
+
+    proofps_dd::MsgUserInGameMenuCmd::setBuyMenuSelectedItem(pktUserInGameMenuCmd, eBuyingItemType);
+    // Instead of using sendToServer() of getClient() or inject() of getServer() instances, we use the send() of
+    // their common interface which always points to the initialized instance, which is either client or server.
+    m_pPge->getNetwork().getServerClientInstance()->send(pktUserInGameMenuCmd);
+
+    return true;
+} // processSelectedBuyMenuItemType()
+
 /**
 * @param itCurrentPlayer Might be invalid if for any reason the current player is not in m_pMapPlayers.
 *                        For example, when we have just connected to the server and it not yet sent all player bringup messages to us.
@@ -3312,8 +3421,6 @@ void proofps_dd::GUI::drawInGameBuyMenu(
         drawText(fBeginPosX, ImGui::GetCursorPosY(), ssTemp.str());
         const float fBeginPosY = ImGui::GetCursorPosY();
 
-        bool bCloseThisPopup = false;
-
         ImGui::SetCursorPos(ImVec2(fBeginPosX, ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled));
 
         assert(bHaveWeaponData);
@@ -3325,96 +3432,15 @@ void proofps_dd::GUI::drawInGameBuyMenu(
         static const Weapon* wpnShowDetail = wpnMgr.getWeaponByFilename(vecBuyMenuEntries.begin()->m_sKeyToWpnMgr);
         static MapItemType mapItemTypeShowDetail = MapItemType::ITEM_HEALTH;
 
-        int eBuyingItemType = -1;
-        ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.f, 0.5f));
-        for (const auto& menuEntry : vecBuyMenuEntries)
-        {
-            const Weapon* wpn = nullptr;
-            if (menuEntry.m_sKeyToWpnMgr.empty())
-            {
-                // non-weapon item
-                wpn = nullptr;
-            }
-            else
-            {
-                // weapon item
-                wpn = wpnMgr.getWeaponByFilename(menuEntry.m_sKeyToWpnMgr);
-                if (!wpn)
-                {
-                    assert(false); // crash in debug
-                    continue;
-                }
-            }
+        const int eBuyingItemType = getSelectedBuyMenuItemType(
+            vecBuyMenuEntries,
+            wpnMgr,
+            &wpnShowDetail,
+            mapItemTypeShowDetail,
+            fBtnWidth,
+            fBtnHeight);
 
-            // In case of buttons, remove size argument (ImVec2) to auto-resize.
-            if (ImGui::Button(menuEntry.m_sLabel.c_str(), ImVec2(fBtnWidth, fBtnHeight)) || ImGui::IsKeyPressed(menuEntry.m_eKeyCode))
-            {
-                eBuyingItemType = static_cast<int>(menuEntry.m_itemType);
-            }
-
-            if (ImGui::IsItemHovered())
-            {
-                wpnShowDetail = wpn; // might be null for non-wpn item
-                mapItemTypeShowDetail = menuEntry.m_itemType;
-            }
-        }
-        ImGui::PopStyleVar();
-
-        if (eBuyingItemType > -1)
-        {
-            assert(m_pPlayerHandling);
-            if (MapItem::getCharByMapItemType(static_cast<MapItemType>(eBuyingItemType)) == '\0')
-            {
-                getConsole().EOLn("GUI::%s(): getCharByMapItemType() FAILED for item: %d!", __func__, eBuyingItemType);
-                assert(false);
-                // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
-            }
-            else
-            {
-                const MapItemType eSelectedMapItemType = static_cast<MapItemType>(eBuyingItemType);
-                const auto* const pWpnToBuy = itCurrentPlayer->second.getWeaponInstanceByMapItemType(eSelectedMapItemType);
-                assert(m_pConfig);
-                const int nPrice = m_pPlayerHandling->getItemPriceForPlayer(itCurrentPlayer->second, pWpnToBuy, eSelectedMapItemType, *m_pConfig);
-                if ((itCurrentPlayer->second.getFiatMoney() < nPrice) || (nPrice < 0))
-                {
-                    assert(m_pPge);
-                    assert(m_pSounds);
-                    m_pPge->getAudio().playSound(m_pSounds->m_sndBuyMenuItemUnavailable);
-                    getConsole().EOLn("GUI::%s(): insufficient funds for item: %d, or invalid price: %d!", __func__, eBuyingItemType, nPrice);
-                    // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
-                }
-                else
-                {
-                    if (!itCurrentPlayer->second.canTakeItemType(eSelectedMapItemType))
-                    {
-                        getConsole().EOLn(
-                            "GUI::%s(): mapItemType: %d, cannot take!", __func__, eSelectedMapItemType);
-                        // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
-                    }
-                    else
-                    {
-                        bCloseThisPopup = true;
-
-                        pge_network::PgePacket pktUserInGameMenuCmd;
-                        // it is easier to early return here in case of initPkt() failure so we do it here!
-                        if (!proofps_dd::MsgUserInGameMenuCmd::initPkt(pktUserInGameMenuCmd, static_cast<int>(InGameMenuState::Buy)))
-                        {
-                            getConsole().EOLn("GUI::%s(): initPkt() FAILED at line %d!", __func__, __LINE__);
-                            assert(false);
-                            // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
-                        }
-                        else
-                        {
-                            // sending selected team id to server automatically exits spectator mode for this player
-                            proofps_dd::MsgUserInGameMenuCmd::setBuyMenuSelectedItem(pktUserInGameMenuCmd, eBuyingItemType);
-                            // Instead of using sendToServer() of getClient() or inject() of getServer() instances, we use the send() of
-                            // their common interface which always points to the initialized instance, which is either client or server.
-                            m_pPge->getNetwork().getServerClientInstance()->send(pktUserInGameMenuCmd);
-                        }
-                    }
-                }
-            }
-        }
+        const bool bCloseThisPopup = processSelectedBuyMenuItemType(eBuyingItemType, itCurrentPlayer->second);
 
         static const std::string sNotice =
             std::string("Key '") + GAME_INPUT_KEY_MENU_BUY + "' toggles this window.";

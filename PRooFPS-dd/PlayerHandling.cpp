@@ -68,7 +68,7 @@ int proofps_dd::PlayerHandling::getNonWeaponMapItemPrice(
 }
 
 int proofps_dd::PlayerHandling::getItemPriceForPlayer(
-    proofps_dd::Player& player,
+    const proofps_dd::Player& /*player*/,
     const Weapon* pWpnToBuy,
     const proofps_dd::MapItemType& eMapItemType,
     const proofps_dd::Config& config)
