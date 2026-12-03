@@ -3377,6 +3377,9 @@ void proofps_dd::GUI::drawInGameBuyMenu(
                 const int nPrice = m_pPlayerHandling->getItemPriceForPlayer(itCurrentPlayer->second, pWpnToBuy, eSelectedMapItemType, *m_pConfig);
                 if ((itCurrentPlayer->second.getFiatMoney() < nPrice) || (nPrice < 0))
                 {
+                    assert(m_pPge);
+                    assert(m_pSounds);
+                    m_pPge->getAudio().playSound(m_pSounds->m_sndBuyMenuItemUnavailable);
                     getConsole().EOLn("GUI::%s(): insufficient funds for item: %d, or invalid price: %d!", __func__, eBuyingItemType, nPrice);
                     // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
                 }

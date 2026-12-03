@@ -244,6 +244,9 @@ bool proofps_dd::PRooFPSddPGE::onGameInitialized()
     getAudio().loadSound(m_sounds.m_sndEndgameMusic, std::string(proofps_dd::GAME_AUDIO_DIR) + "menu/Fart_with_Musical_Instrument_XSoundEffect.mp3");
     m_sounds.m_sndEndgameMusic.setSingleInstance(true);
 
+    getAudio().loadSound(m_sounds.m_sndBuyMenuItemUnavailable, std::string(proofps_dd::GAME_AUDIO_DIR) + "menu/sheep.wav");
+    m_sounds.m_sndBuyMenuItemUnavailable.setSingleInstance(true);
+
     getAudio().loadSound(m_sounds.m_sndRoundStart1, std::string(proofps_dd::GAME_AUDIO_DIR) + "maps/Boat-Horn_Sound-Effects-YT.wav");
     m_sounds.m_sndRoundStart1.setSingleInstance(true);
     getAudio().loadSound(m_sounds.m_sndRoundStart2, std::string(proofps_dd::GAME_AUDIO_DIR) + "maps/Intense-horse-stallion-neigh_Free-Sound-Effect-YT.wav");
