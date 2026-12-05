@@ -401,11 +401,14 @@ namespace proofps_dd
         static void drawWeaponDetails(
             float fBeginX,
             float fBeginY,
-            const Weapon& wpn);
+            const Weapon& wpn,
+            const proofps_dd::MapItemType& mit,
+            const proofps_dd::Player& player);
         static void drawNonWeaponItemDetails(
             float fBeginX,
             float fBeginY,
-            const proofps_dd::MapItemType& mit);
+            const proofps_dd::MapItemType& mit,
+            const proofps_dd::Player& player);
         static float proofps_dd::GUI::buildBuyMenuEntries(
             std::vector<proofps_dd::GUI::BuyMenuEntry>& vec,
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);

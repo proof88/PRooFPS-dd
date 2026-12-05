@@ -3102,7 +3102,9 @@ static float getWpnValueCostRatio(const Weapon& wpn, const float fWpnCostToFire)
 void proofps_dd::GUI::drawWeaponDetails(
     float fBeginX,
     float fBeginY,
-    const Weapon& wpn)
+    const Weapon& wpn,
+    const proofps_dd::MapItemType& /*mit*/,
+    const proofps_dd::Player& player)
 {
     drawText(fBeginX, fBeginY, wpn.getName());
     
@@ -3152,13 +3154,28 @@ void proofps_dd::GUI::drawWeaponDetails(
             { 0, 1 } /* uv0 */, {1, 0} /* uv1 */);
     }
 
+    ImGui::PushStyleColor(
+        ImGuiCol_Text,
+        (player.getFiatMoney() >= wpn.getPrice()) ?
+        ImVec4(0.0f, 1.0f, 0.0f, 1.0f) :
+        ImVec4(1.0f, 0.0f, 0.0f, 1.0f)
+    );
     drawText(
         fBeginX, fContinueY_2,
         "Price: $ " + std::to_string(wpn.getPrice()));
+    ImGui::PopStyleColor();
+
+    ImGui::PushStyleColor(
+        ImGuiCol_Text,
+        (player.getFiatMoney() >= wpn.getAmmoPrice()) ?
+        ImVec4(0.0f, 1.0f, 0.0f, 1.0f) :
+        ImVec4(1.0f, 0.0f, 0.0f, 1.0f)
+    );
     drawText(
         fBeginX, ImGui::GetCursorPosY(),
         "Ammo Price: $ " + std::to_string(wpn.getAmmoPrice()));
-    
+    ImGui::PopStyleColor();
+
     ssTemp.str("");
     ssTemp << "Cost to Fire: $ " << PFL::makePrintFloatShort(fWpnConstToFile, 2);
     drawText(fBeginX, ImGui::GetCursorPosY(), ssTemp.str());
@@ -3196,7 +3213,8 @@ void proofps_dd::GUI::drawWeaponDetails(
 void proofps_dd::GUI::drawNonWeaponItemDetails(
     float fBeginX,
     float fBeginY,
-    const proofps_dd::MapItemType& mit)
+    const proofps_dd::MapItemType& mit,
+    const proofps_dd::Player& player)
 {
     drawText(fBeginX, fBeginY, MapItem::toString(mit));
 
@@ -3223,9 +3241,17 @@ void proofps_dd::GUI::drawNonWeaponItemDetails(
 
     assert(m_pConfig);
     assert(m_pPlayerHandling);
+    const int nPrice = m_pPlayerHandling->getNonWeaponMapItemPrice(mit, *m_pConfig);
+    ImGui::PushStyleColor(
+        ImGuiCol_Text,
+        (player.getFiatMoney() >= nPrice) ?
+        ImVec4(0.0f, 1.0f, 0.0f, 1.0f) :
+        ImVec4(1.0f, 0.0f, 0.0f, 1.0f)
+    );
     drawText(
         fBeginX, fContinueY_2,
-        "Price: $ " + std::to_string(m_pPlayerHandling->getNonWeaponMapItemPrice(mit, *m_pConfig)));
+        "Price: $ " + std::to_string(nPrice));
+    ImGui::PopStyleColor();
 
     ImGui::PopFont();
 } // drawNonWeaponItemDetails()
@@ -3451,11 +3477,17 @@ void proofps_dd::GUI::drawInGameBuyMenu(
         
         if (wpnShowDetail)
         {
-            drawWeaponDetails(fBeginPosX + fBtnWidth + 20.f, fBeginPosY + fBtnHeight / 2.f, *wpnShowDetail);
+            drawWeaponDetails(
+                fBeginPosX + fBtnWidth + 20.f,
+                fBeginPosY + fBtnHeight / 2.f,
+                *wpnShowDetail, mapItemTypeShowDetail, itCurrentPlayer->second);
         }
         else
         {
-            drawNonWeaponItemDetails(fBeginPosX + fBtnWidth + 20.f, fBeginPosY + fBtnHeight / 2.f, mapItemTypeShowDetail);
+            drawNonWeaponItemDetails(
+                fBeginPosX + fBtnWidth + 20.f,
+                fBeginPosY + fBtnHeight / 2.f,
+                mapItemTypeShowDetail, itCurrentPlayer->second);
         }
 
         if (bCloseThisPopup)
