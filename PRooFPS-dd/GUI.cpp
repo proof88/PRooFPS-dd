@@ -3103,7 +3103,7 @@ void proofps_dd::GUI::drawWeaponDetails(
     float fBeginX,
     float fBeginY,
     const Weapon& wpn,
-    const proofps_dd::MapItemType& /*mit*/,
+    const proofps_dd::MapItemType& mit,
     const proofps_dd::Player& player)
 {
     drawText(fBeginX, fBeginY, wpn.getName());
@@ -3154,6 +3154,22 @@ void proofps_dd::GUI::drawWeaponDetails(
             { 0, 1 } /* uv0 */, {1, 0} /* uv1 */);
     }
 
+    if (wpn.isAvailable())
+    {
+        if (player.canTakeItemType(mit))
+        {
+            drawText(fBeginX, fContinueY_2, "You'll pay for ammo only.");
+        }
+        else
+        {
+            drawText(fBeginX, fContinueY_2, "You have full ammo.");
+        }
+    }
+    else
+    {
+        drawText(fBeginX, fContinueY_2, "You don't have this weapon.");
+    }
+
     ImGui::PushStyleColor(
         ImGuiCol_Text,
         (player.getFiatMoney() >= wpn.getPrice()) ?
@@ -3161,7 +3177,7 @@ void proofps_dd::GUI::drawWeaponDetails(
         ImVec4(1.0f, 0.0f, 0.0f, 1.0f)
     );
     drawText(
-        fBeginX, fContinueY_2,
+        fBeginX, ImGui::GetCursorPosY(),
         "Price: $ " + std::to_string(wpn.getPrice()));
     ImGui::PopStyleColor();
 
@@ -3221,9 +3237,7 @@ void proofps_dd::GUI::drawNonWeaponItemDetails(
     assert(m_pImFontHudSmallerScaled);
     ImGui::PushFont(m_pImFontHudSmallerScaled);
 
-    static std::stringstream ssTemp;
-
-    const float fImageX = fBeginX + ImGui::CalcTextSize("Price: $ #####").x + 20 * m_fScalingFactor;
+    const float fImageX = fBeginX + ImGui::CalcTextSize("You can buy more.").x + 20 * m_fScalingFactor;
     const float fImageY = ImGui::GetCursorPosY() + m_fFontSizePxHudSmallerScaled;
     const float fContinueY_2 = fImageY;
 
@@ -3239,6 +3253,15 @@ void proofps_dd::GUI::drawNonWeaponItemDetails(
             { 0, 1 } /* uv0 */, { 1, 0 } /* uv1 */);
     }
 
+    if (player.canTakeItemType(mit))
+    {
+        drawText(fBeginX, fContinueY_2, "You can buy more.");
+    }
+    else
+    {
+        drawText(fBeginX, fContinueY_2, "You have enough.");
+    }
+
     assert(m_pConfig);
     assert(m_pPlayerHandling);
     const int nPrice = m_pPlayerHandling->getNonWeaponMapItemPrice(mit, *m_pConfig);
@@ -3249,7 +3272,7 @@ void proofps_dd::GUI::drawNonWeaponItemDetails(
         ImVec4(1.0f, 0.0f, 0.0f, 1.0f)
     );
     drawText(
-        fBeginX, fContinueY_2,
+        fBeginX, ImGui::GetCursorPosY(),
         "Price: $ " + std::to_string(nPrice));
     ImGui::PopStyleColor();
 
