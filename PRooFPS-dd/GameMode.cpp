@@ -1248,6 +1248,8 @@ void proofps_dd::TeamRoundGameMode::restartWithoutRemovingPlayers(
 {
     m_nTeam1RoundWins = 0;
     m_nTeam2RoundWins = 0;
+    m_nTeam1ConsecutiveRoundLosts = 0;
+    m_nTeam2ConsecutiveRoundLosts = 0;
     m_fsm.reset();
     m_bFirstTick = true;
     m_bFsmStateTransitionHasJustHappenedThisTick_Sticky = true;
@@ -1293,16 +1295,14 @@ bool proofps_dd::TeamRoundGameMode::serverCheckAndUpdateWinningConditions(pge_ne
                 if ((nOldTeam1AlivePlayers > 0) && (nCurrentTeam1AlivePlayers == 0))
                 {
                     getConsole().EOLn("TeamRoundGameMode::%s(): Round Win for Team 2, reason: Team 1 is dead!", __func__);
-                    m_nTeam2RoundWins++;
+                    serverCheckAndUpdateWinningConditions_handleRoundWin(2);
                     m_fsm.roundWon();
-                    m_bCurrentRoundHasJustBeenWon_Sticky = true;
                 }
                 if ((nOldTeam2AlivePlayers > 0) && (nCurrentTeam2AlivePlayers == 0))
                 {
                     getConsole().EOLn("TeamRoundGameMode::%s(): Round Win for Team 1, reason: Team 2 is dead!", __func__);
-                    m_nTeam1RoundWins++;
+                    serverCheckAndUpdateWinningConditions_handleRoundWin(1);
                     m_fsm.roundWon();
-                    m_bCurrentRoundHasJustBeenWon_Sticky = true;
                 }
 
                 if ((getTeamRoundWins(1) == getRoundWinLimit()) || (getTeamRoundWins(2) == getRoundWinLimit()))
@@ -1357,14 +1357,12 @@ bool proofps_dd::TeamRoundGameMode::serverCheckAndUpdateWinningConditions(pge_ne
                     if (nCurrentTeam1AlivePlayers > nCurrentTeam2AlivePlayers)
                     {
                         getConsole().EOLn("TeamRoundGameMode::%s(): Round Win for Team 1, reason: Team 2 has fewer alive players at round time limit!", __func__);
-                        m_nTeam1RoundWins++;
-                        m_bCurrentRoundHasJustBeenWon_Sticky = true;
+                        serverCheckAndUpdateWinningConditions_handleRoundWin(1);
                     }
                     else if (nCurrentTeam1AlivePlayers < nCurrentTeam2AlivePlayers)
                     {
                         getConsole().EOLn("TeamRoundGameMode::%s(): Round Win for Team 2, reason: Team 1 has fewer alive players at round time limit!", __func__);
-                        m_nTeam2RoundWins++;
-                        m_bCurrentRoundHasJustBeenWon_Sticky = true;
+                        serverCheckAndUpdateWinningConditions_handleRoundWin(2);
                     }
                     else
                     {
@@ -1475,7 +1473,23 @@ void proofps_dd::TeamRoundGameMode::setRoundWinLimit(unsigned int limit)
 unsigned int proofps_dd::TeamRoundGameMode::getTeamRoundWins(unsigned int iTeamId) const
 {
     assert((iTeamId == 1) || (iTeamId == 2));
+    if (iTeamId == 0)
+    {
+        return 0;
+    }
+
     return (iTeamId == 1) ? m_nTeam1RoundWins : m_nTeam2RoundWins;
+}
+
+unsigned int proofps_dd::TeamRoundGameMode::getTeamConsecutiveRoundLosts(unsigned int iTeamId) const
+{
+    assert((iTeamId == 1) || (iTeamId == 2));
+    if (iTeamId == 0)
+    {
+        return 0;
+    }
+
+    return (iTeamId == 1) ? m_nTeam1ConsecutiveRoundLosts : m_nTeam2ConsecutiveRoundLosts;
 }
 
 std::chrono::seconds::rep proofps_dd::TeamRoundGameMode::getMarketOpenDurationSecs_DEPRECATED_TO_BE_DELETED_BY_2027_EOY() const
@@ -1550,6 +1564,11 @@ bool proofps_dd::TeamRoundGameMode::hasJustTransitionedTo_RoundWaitForResetState
 bool proofps_dd::TeamRoundGameMode::hasCurrentRoundJustBeenWon_InThisTick() const
 {
     return m_bCurrentRoundHasJustBeenWon_Sticky;
+}
+
+int proofps_dd::TeamRoundGameMode::getCurrentRoundWinnerTeam_InThisTick() const
+{
+    return m_iCurrentRoundWinnerTeamId;
 }
 
 bool proofps_dd::TeamRoundGameMode::clientHandleGameRoundStateFromServer(
@@ -1664,6 +1683,27 @@ void proofps_dd::TeamRoundGameMode::setTeamRoundWins(unsigned int iTeamId, unsig
     {
         m_nTeam2RoundWins = nRoundWins;
     }
+}
+
+void proofps_dd::TeamRoundGameMode::serverCheckAndUpdateWinningConditions_handleRoundWin(unsigned int iTeamId)
+{
+    assert((iTeamId == 1) || (iTeamId == 2));
+
+    if (iTeamId == 1)
+    {
+        m_nTeam1RoundWins++;
+        m_nTeam2ConsecutiveRoundLosts++;
+        m_nTeam1ConsecutiveRoundLosts = 0;
+    }
+    else
+    {
+        m_nTeam2RoundWins++;
+        m_nTeam1ConsecutiveRoundLosts++;
+        m_nTeam2ConsecutiveRoundLosts = 0;
+    }
+    
+    m_bCurrentRoundHasJustBeenWon_Sticky = true;
+    m_iCurrentRoundWinnerTeamId = iTeamId;
 }
 
 

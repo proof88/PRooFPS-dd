@@ -1072,6 +1072,52 @@ void proofps_dd::PRooFPSddPGE::serverNewRound()
     serverDeleteAllBulletsNow(*GameMode::getGameMode(), *m_gui.getXHair(), cameraGetShakeForce());
 }
 
+void proofps_dd::PRooFPSddPGE::serverRewardTeams(const TeamRoundGameMode& trg)
+{
+    if (!trg.hasCurrentRoundJustBeenWon_InThisTick())
+    {
+        return;
+    }
+
+    const unsigned int iWinnerTeam = static_cast<unsigned int>(trg.getCurrentRoundWinnerTeam_InThisTick());
+    if ((iWinnerTeam != 1) && (iWinnerTeam != 2))
+    {
+        getConsole().EOLn("PRooFPSddPGE::%s(): ERROR: iWinnerTeam is %u", __func__, iWinnerTeam);
+        return;
+    }
+
+    getConsole().EOLn("PRooFPSddPGE::%s(): iWinnerTeam is %u", __func__, iWinnerTeam);
+
+    for (auto& playerPair : m_mapPlayers)
+    {
+        Player& player = playerPair.second;
+        if (player.isInSpectatorMode())
+        {
+            continue;
+        }
+        
+        const auto iPlayersTeamId = player.getTeamId().getNew();
+        if (iPlayersTeamId == iWinnerTeam)
+        {
+            player.getFiatMoney() += static_cast<float>(m_config.getRewardForRoundWin());
+        }
+        else
+        {
+            const auto nConsecutiveRoundLosts = trg.getTeamConsecutiveRoundLosts(iPlayersTeamId);
+            if (nConsecutiveRoundLosts < 1)
+            {
+                getConsole().EOLn("PRooFPSddPGE::%s(): ERROR: nConsecutiveRoundLosts is %d for player %u team %u",
+                    __func__, nConsecutiveRoundLosts, player.getServerSideConnectionHandle(), iPlayersTeamId);
+                return;
+            }
+
+            player.getFiatMoney() += static_cast<float>(
+                m_config.getCompensationBaseForRoundLost() +
+                m_config.getCompensationExtraForConsecutiveRoundLost() * (nConsecutiveRoundLosts - 1));
+        }
+    }
+}
+
 void proofps_dd::PRooFPSddPGE::updateAudioForGameModeShared(const GameMode* gm)
 {
     assert(gm);
@@ -1273,6 +1319,7 @@ void proofps_dd::PRooFPSddPGE::updateVisualsForGameModeShared(const GameMode* gm
             getConsole().EOLn("PRooFPSddPGE::%s() round state transition to WaitForReset detected in this frame or tick", __func__);
             m_gui.getXHair()->showAboveText("ROUND ENDED!");
             m_gui.getServerEvents()->addRoundEndEvent();
+            serverRewardTeams(*trg);
         }
     }
 

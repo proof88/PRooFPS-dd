@@ -105,6 +105,11 @@ namespace proofps_dd
         static constexpr char* szCvarSvRgmFinance = "sv_rgm_finance";
         static constexpr char* szCvarSvRgmMarketOpenDurationSecs = "sv_rgm_market_open_duration_secs";
         static constexpr char* szCvarSvRgmInitialFiatBudget = "sv_rgm_initial_fiat_budget";
+        static constexpr char* szCvarSvRgmRewardEnemyKill = "sv_rgm_reward_enemy_kill";
+        static constexpr char* szCvarSvRgmPenaltyTeamKill = "sv_rgm_penalty_team_kill";
+        static constexpr char* szCvarSvRgmRewardRoundWin = "sv_rgm_reward_round_win";
+        static constexpr char* szCvarSvRgmRewardRoundLoseBase = "sv_rgm_reward_round_lose_base";
+        static constexpr char* szCvarSvRgmRewardRoundLoseConsecExtra = "sv_rgm_reward_round_lose_consec_extra";
         static constexpr char* szCvarSvRgmMedkitPrice = "sv_rgm_price_medkit";
         static constexpr char* szCvarSvRgmArmorPrice = "sv_rgm_price_armor";
         static constexpr char* szCvarSvRgmJetLaxPrice = "sv_rgm_price_jetlax";
@@ -158,6 +163,41 @@ namespace proofps_dd
         static_assert(nSvRgmInitialFiatBudgetMin < nSvRgmInitialFiatBudgetMax, "Min initial fiat budget should be smaller than max initial fiat budget.");
         static_assert(nSvRgmInitialFiatBudgetMin <= nSvRgmInitialFiatBudgetDef, "Min initial fiat budget should not be greater than default initial fiat budget.");
         static_assert(nSvRgmInitialFiatBudgetDef <= nSvRgmInitialFiatBudgetMax, "Max initial fiat budget should not be smaller than default initial fiat budget.");
+
+        static constexpr int nSvRgmRewardEnemyKillDef = 300;
+        static constexpr int nSvRgmRewardEnemyKillMin = 0;
+        static constexpr int nSvRgmRewardEnemyKillMax = nSvRgmInitialFiatBudgetMax;
+        static_assert(nSvRgmRewardEnemyKillMin < nSvRgmRewardEnemyKillMax, "Min enemy kill reward should be smaller than max enemy kill reward.");
+        static_assert(nSvRgmRewardEnemyKillMin <= nSvRgmRewardEnemyKillDef, "Min enemy kill reward should not be greater than default enemy kill reward.");
+        static_assert(nSvRgmRewardEnemyKillDef <= nSvRgmRewardEnemyKillMax, "Max enemy kill reward should not be smaller than default enemy kill reward.");
+
+        static constexpr int nSvRgmPenaltyTeamKillDef = 3300;
+        static constexpr int nSvRgmPenaltyTeamKillMin = 0;
+        static constexpr int nSvRgmPenaltyTeamKillMax = 9999999;
+        static_assert(nSvRgmPenaltyTeamKillMin < nSvRgmPenaltyTeamKillMax, "Min team kill penalty should be smaller than max team kill penalty.");
+        static_assert(nSvRgmPenaltyTeamKillMin <= nSvRgmPenaltyTeamKillDef, "Min team kill penalty should not be greater than default team kill penalty.");
+        static_assert(nSvRgmPenaltyTeamKillDef <= nSvRgmPenaltyTeamKillMax, "Max team kill penalty should not be smaller than default team kill penalty.");
+
+        static constexpr int nSvRgmRewardRoundWinDef = 3300;
+        static constexpr int nSvRgmRewardRoundWinMin = 0;
+        static constexpr int nSvRgmRewardRoundWinMax = nSvRgmInitialFiatBudgetMax;
+        static_assert(nSvRgmRewardRoundWinMin < nSvRgmRewardRoundWinMax, "Min round win reward should be smaller than max round win reward.");
+        static_assert(nSvRgmRewardRoundWinMin <= nSvRgmRewardRoundWinDef, "Min round win reward should not be greater than default round win reward.");
+        static_assert(nSvRgmRewardRoundWinDef <= nSvRgmRewardRoundWinMax, "Max round win reward should not be smaller than default round win reward.");
+
+        static constexpr int nSvRgmRewardRoundLoseBaseDef = 1400;
+        static constexpr int nSvRgmRewardRoundLoseBaseMin = 0;
+        static constexpr int nSvRgmRewardRoundLoseBaseMax = nSvRgmInitialFiatBudgetMax;
+        static_assert(nSvRgmRewardRoundLoseBaseMin < nSvRgmRewardRoundLoseBaseMax, "Min round lose compensation base should be smaller than max round lose compensation base.");
+        static_assert(nSvRgmRewardRoundLoseBaseMin <= nSvRgmRewardRoundLoseBaseDef, "Min round lose compensation base should not be greater than default round lose compensation base.");
+        static_assert(nSvRgmRewardRoundLoseBaseDef <= nSvRgmRewardRoundLoseBaseMax, "Max round lose compensation base should not be smaller than default round lose compensation base.");
+
+        static constexpr int nSvRgmRewardRoundLoseConsecExtraDef = 500;
+        static constexpr int nSvRgmRewardRoundLoseConsecExtraMin = 0;
+        static constexpr int nSvRgmRewardRoundLoseConsecExtraMax = 9999999;
+        static_assert(nSvRgmRewardRoundLoseConsecExtraMin < nSvRgmRewardRoundLoseConsecExtraMax, "Min round consec. lose compensation extra should be smaller than max round consec. lose compensation extra.");
+        static_assert(nSvRgmRewardRoundLoseConsecExtraMin <= nSvRgmRewardRoundLoseConsecExtraDef, "Min round consec. lose compensation extra should not be greater than default round consec. lose compensation extra.");
+        static_assert(nSvRgmRewardRoundLoseConsecExtraDef <= nSvRgmRewardRoundLoseConsecExtraMax, "Max round consec. lose compensation extra should not be smaller than default round consec. lose compensation extra.");
 
         static const char* getLoggerModuleName();
 
@@ -962,6 +1002,16 @@ namespace proofps_dd
         unsigned int getTeamRoundWins(unsigned int iTeamId) const;
 
         /**
+        * @param iTeamId Team ID for which team we want to get the number of consecutive round losts in a row.
+        *
+        * @return Total number of consecutive round losts in a row for the given team.
+        *         After the first round loss, 1 is returned.
+        *         After the next consecutive round loss, 2 is returned, and so on ...
+        *         Always 0 when iTeamId is 0.
+        */
+        unsigned int getTeamConsecutiveRoundLosts(unsigned int iTeamId) const;
+
+        /**
         * @return Configured market open duration previously set by setMarketOpenDuration().
         *         0 means the market is always open.
         *         Valid only if Finance is enabled.
@@ -1045,6 +1095,7 @@ namespace proofps_dd
         bool hasJustTransitionedTo_RoundWaitForResetState_InThisTick() const;
 
         bool hasCurrentRoundJustBeenWon_InThisTick() const;
+        int  getCurrentRoundWinnerTeam_InThisTick() const;
 
         bool clientHandleGameRoundStateFromServer(
             pge_network::PgeINetwork& network,
@@ -1070,6 +1121,8 @@ namespace proofps_dd
 
         void setTeamRoundWins(unsigned int iTeamId, unsigned int nRoundWins);
 
+        void serverCheckAndUpdateWinningConditions_handleRoundWin(unsigned int iTeamId);
+
         friend class GameModeTest;
 
     private:
@@ -1079,6 +1132,8 @@ namespace proofps_dd
         unsigned int m_nRoundWinLimit{ GameMode::nSvRgmRoundWinLimitDef };
         unsigned int m_nTeam1RoundWins{ 0 };
         unsigned int m_nTeam2RoundWins{ 0 };
+        unsigned int m_nTeam1ConsecutiveRoundLosts{ 0 };
+        unsigned int m_nTeam2ConsecutiveRoundLosts{ 0 };
         std::chrono::seconds::rep m_nMarketOpenDurationSecs{ nSvRgmMarketOpenDurationSecsDef };
         bool m_bFinanceEnabled{ true };
         RoundStateFSM m_fsm;
@@ -1086,6 +1141,7 @@ namespace proofps_dd
         bool m_bFsmStateTransitionHasJustHappenedThisTick_Sticky{ true };  /**< Sticky because it requires explicit clear at the end of a tick. */
         bool m_bFirstTick{ true };
         bool m_bCurrentRoundHasJustBeenWon_Sticky{ false };  /**< Sticky because it requires explicit clear at the end of a tick. */
+        unsigned int m_iCurrentRoundWinnerTeamId{ 0 }; /**< Valid team ID only when m_bCurrentRoundHasJustBeenWon_Sticky is true. */
 
     }; // class TeamRoundGameMode
 

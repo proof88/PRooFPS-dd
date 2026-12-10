@@ -347,6 +347,7 @@
     <Text Include="Tests\_how-to-manual-test-05-general.txt" />
     <Text Include="Tests\_how-to-manual-test-06-weapon-settings.txt" />
     <Text Include="Tests\_how-to-manual-test-07-team-roundgame.txt" />
+    <Text Include="Tests\_how-to-manual-test-08-finance.txt" />
     <Text Include="_how-to-add-feature.txt" />
     <Text Include="_how-to-release.txt" />
   </ItemGroup>

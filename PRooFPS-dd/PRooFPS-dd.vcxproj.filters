@@ -523,5 +523,8 @@
     <Text Include="Tests\_how-to-manual-test-07-team-roundgame.txt">
       <Filter>Source Files\Tests</Filter>
     </Text>
+    <Text Include="Tests\_how-to-manual-test-08-finance.txt">
+      <Filter>Source Files\Tests</Filter>
+    </Text>
   </ItemGroup>
 </Project>

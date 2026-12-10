@@ -661,10 +661,12 @@ void proofps_dd::WeaponHandling::serverUpdateBulletsAndHandleHittingWallsAndPlay
                                 if (shallShooterFragsDecreasedDueToFriendlyFireIfItIsFriendlyFire(playerConst, itShooter->second))
                                 {
                                     --itShooter->second.getFrags();
+                                    itShooter->second.getFiatMoney() -= static_cast<float>(m_config.getPenaltyForTeamKill());
                                 }
                                 else
                                 {
                                     ++itShooter->second.getFrags();
+                                    itShooter->second.getFiatMoney() += static_cast<float>(m_config.getRewardForEnemyKill());
                                 }
                                 if (!gameMode.updatePlayer(itShooter->second, m_pge.getNetwork()))
                                 {
@@ -1905,10 +1907,12 @@ proofps_dd::Explosion& proofps_dd::WeaponHandling::createExplosionServer(
                         if (shallShooterFragsDecreasedDueToFriendlyFireIfItIsFriendlyFire(playerConst, itShooter->second))
                         {
                             --itShooter->second.getFrags();
+                            itShooter->second.getFiatMoney() -= static_cast<float>(m_config.getPenaltyForTeamKill());
                         }
                         else
                         {
                             ++itShooter->second.getFrags();
+                            itShooter->second.getFiatMoney() += static_cast<float>(m_config.getRewardForEnemyKill());
                         }
                     }
                     //getConsole().OLn("WeaponHandling::%s(): Player %s has been killed by %s, who now has %d frags!",

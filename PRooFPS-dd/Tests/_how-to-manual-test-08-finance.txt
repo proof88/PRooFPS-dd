@@ -1,0 +1,97 @@
+/*
+  ###################################################################################
+  _how-to-manual-test-08-finance.txt
+  Part of the PRooFPS-dd manual tests.
+  Made by PR00F88, West Whiskhyll Entertainment
+  2026
+  ###################################################################################
+*/
+
+ - Finance-specific tests are valid only in game modes where Finance server option can be
+   enabled.
+
+ - In game modes NOT supporting the Finance server option, please test the following:
+   - No player money is shown in the HUD,
+   - No "Market opened" and "Market closed" messages are appearing during gameplay,
+   - 'B' key cannot activate the Buy menu.
+   - Please also check the above behaviors for game modes supporting the Finance server option,
+   but disable the Finance server option.
+
+ - The rest of this file applies only when Finance server option is enabled.
+
+ - When Finance server option is enabled, the Pickupable Items Present server option is
+   automatically disabled. However, you can enable it.
+   - Check that map items are actually loaded and present on the map if this option is enabled.
+   - Check that map items are NOT present on the map if this option is disabled.
+
+ - Configure different values for the Market Open Duration:
+   - 0 means the market never closes i.e. Buy menu shall be always available for a non-dead player,
+   - a positive value means the market closes after the specified amount of seconds.
+   - the market is expected to re-open at the beginning of each new round.
+   - currently there is no area-restriction on where the Buy menu can be opened on the map.
+
+ - Player's default fiat money shall be as configured in CVAR sv_rgm_initial_fiat_budget for
+   the server. Test this also with a client by disconnecting with a different fiat money
+   value and reconnecting, expect to see the default fiat money amount again.
+
+ - Dieing, entering/escaping spectator mode does not have any effect on already collected
+   fiat money.
+ 
+ - Negative tests: even if the Market is open, the player cannot open the Buy menu when:
+   - the player is in Spectator Mode (i.e. no team is assigned),
+   - the player is Spectating (i.e. has team assigned but dead),
+   - the Game goal has been reached i.e. the game ended and is waiting for restart.
+
+ - If the Market is open and player has the Buy menu open, it shall automatically close
+   upon the "Market closed" notification.
+
+ - Positive tests: if the Market is open, the player can open the Buy menu when alive, and:
+   - can see all available items,
+   - can buy items if item price is less or equal than the player's available fiat money and
+     the text says the player can take more of that item.
+     - in case of weapons:
+       - if the weapon is not yet available for the player, "You don't have this weapon." text
+         shall be visible, and the player shall pay the full price to get the weapon with
+         default bullet count;
+       - if the weapon is already available for the player, "You'll pay for ammo only." text
+         shall be visible, and the player shall pay the ammo price to get a pack of ammo, instead
+         of paying the full weapon price.
+       - Note: default amount of bullets is different for each weapon, shall check the weapon
+         files for exact values!
+     - in case of non-weapon items:
+       - "You can buy more." text shall be displayed.
+   - Buy menu shall automatically close upon successfully buying an item.
+
+ - Negative tests: if the Market is open, the player can open the Buy menu when alive, BUT:
+   - cannot buy item if item price is bigger than the player's available fiat money;
+   - cannot buy item if has enough fiat money BUT the player is full with the selected item, e.g.:
+     - medkit with full HP ("You have enough." text shall be displayed),
+     - armor with full AP ("You have enough." text shall be displayed),
+     - JetLax if the current JetLax load is at least 70% ("You have enough." text shall be displayed),
+     - or when the selected weapon already has full possible ammunition ("You have full ammo."
+       text shall be displayed).
+   - in above cases, a sheep sound shall be played upon clicking on the item or pressing the
+     associated key on the keyboard, and Buy menu shall stay open.
+
+ - In general: anytime the player's fiat money amount changes, the change shall be visible
+   in the HUD next to the current amount if fiat money (displayed by event lister).
+
+ - In general: player's fiat money can go negative without negative limit.
+   There is no positive limit either.
+
+ - Combat-specific checks:
+   - if a player kills an enemy, shall receive sv_rgm_reward_enemy_kill CVAR amount of fiat money.
+   - if a player kills a team mate, shall receive sv_rgm_penalty_team_kill CVAR amount of penalty
+     in fiat money.
+   - after winning a round, all team members of the winning team shall receive
+     sv_rgm_reward_round_win CVAR amount of fiat money.
+   - after losing a round, all team members of the losing team shall receive
+     sv_rgm_reward_round_lose_base CVAR amount if fiat money as compensation.
+   - consecutive compensations for continued losing of rounds shall be increasing by
+     sv_rgm_reward_round_lose_consec_extra CVAR amount of money.
+     So if sv_rgm_reward_round_lose_base is 1400 and sv_rgm_reward_round_lose_consec_extra is 500,
+     then total compensation will be:
+     - 1400 after first lost round,
+     - 1400 + 500 after 2 consecutively lost rounds,
+     - 1400 + 2 x 500 after 3 consecutively lost rounds, etc.
+   - 

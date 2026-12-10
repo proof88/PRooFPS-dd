@@ -161,53 +161,17 @@ void proofps_dd::Config::validate()
         getConsole().OLn("Missing Min. physics rate in config, forcing to Tickrate: %u Hz", m_nPhysicsRateMin);
     }
 
-    if (!m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvDmFragLimit].getAsString().empty())
-    {
-        if ((m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvDmFragLimit].getAsInt() >= GameMode::nSvDmFragLimitMin) &&
-            (m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvDmFragLimit].getAsInt() <= GameMode::nSvDmFragLimitMax))
-        {
-            m_nFragLimit = m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvDmFragLimit].getAsInt();
-            getConsole().OLn("Fraglimit from config: %d", m_nFragLimit);
-        }
-        else
-        {
-            m_nFragLimit = GameMode::nSvDmFragLimitDef;
-            getConsole().EOLn("ERROR: Invalid Fraglimit in config: %s, forcing to: %d",
-                m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvDmFragLimit].getAsString().c_str(),
-                m_nFragLimit);
-            m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvDmFragLimit].Set(GameMode::nSvDmFragLimitDef);
-        }
-    }
-    else
-    {
-        m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvDmFragLimit].Set(GameMode::nSvDmFragLimitDef);
-        m_nFragLimit = GameMode::nSvDmFragLimitDef;
-        getConsole().OLn("Missing Fraglimit in config, forcing to: %d", m_nFragLimit);
-    }
+    validateAsInt(
+        m_nFragLimit,
+        "Fraglimit", GameMode::szCvarSvDmFragLimit,
+        GameMode::nSvDmFragLimitDef, GameMode::nSvDmFragLimitMin, GameMode::nSvDmFragLimitMax,
+        "");
 
-    if (!m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmRoundWinLimit].getAsString().empty())
-    {
-        if ((m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmRoundWinLimit].getAsInt() >= GameMode::nSvRgmRoundWinLimitMin) &&
-            (m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmRoundWinLimit].getAsInt() <= GameMode::nSvRgmRoundWinLimitMax))
-        {
-            m_nRoundWinLimit = m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmRoundWinLimit].getAsInt();
-            getConsole().OLn("Round Win Limit from config: %d", m_nRoundWinLimit);
-        }
-        else
-        {
-            m_nRoundWinLimit = GameMode::nSvRgmRoundWinLimitDef;
-            getConsole().EOLn("ERROR: Invalid Round Win Limit in config: %s, forcing to: %d",
-                m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmRoundWinLimit].getAsString().c_str(),
-                m_nRoundWinLimit);
-            m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmRoundWinLimit].Set(GameMode::nSvRgmRoundWinLimitDef);
-        }
-    }
-    else
-    {
-        m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmRoundWinLimit].Set(GameMode::nSvRgmRoundWinLimitDef);
-        m_nRoundWinLimit = GameMode::nSvRgmRoundWinLimitDef;
-        getConsole().OLn("Missing Round Win Limit in config, forcing to: %d", m_nRoundWinLimit);
-    }
+    validateAsInt(
+        m_nRoundWinLimit,
+        "Round Win Limit", GameMode::szCvarSvRgmRoundWinLimit,
+        GameMode::nSvRgmRoundWinLimitDef, GameMode::nSvRgmRoundWinLimitMin, GameMode::nSvRgmRoundWinLimitMax,
+        "");
 
     if (!m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGamemode].getAsString().empty())
     {
@@ -233,29 +197,11 @@ void proofps_dd::Config::validate()
     const bool bIsRoundGame = GameMode::isRoundBased(
         static_cast<GameModeType>(m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGamemode].getAsInt()));
 
-    if (!m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGmTimeLimit].getAsString().empty())
-    {
-        if ((m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGmTimeLimit].getAsInt() >= GameMode::nSvGmTimeLimitSecsMin) &&
-            (m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGmTimeLimit].getAsInt() <= GameMode::nSvGmTimeLimitSecsMax))
-        {
-            m_nTimeLimitSecs = m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGmTimeLimit].getAsInt();
-            getConsole().OLn("Timelimit from config: %d seconds", m_nTimeLimitSecs);
-        }
-        else
-        {
-            m_nTimeLimitSecs = GameMode::nSvGmTimeLimitSecsDef;
-            getConsole().EOLn("ERROR: Invalid Timelimit in config: %s, forcing to: %d seconds",
-                m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGmTimeLimit].getAsString().c_str(),
-                m_nTimeLimitSecs);
-            m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGmTimeLimit].Set(GameMode::nSvGmTimeLimitSecsDef);
-        }
-    }
-    else
-    {
-        m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvGmTimeLimit].Set(GameMode::nSvGmTimeLimitSecsDef);
-        m_nTimeLimitSecs = GameMode::nSvGmTimeLimitSecsDef;
-        getConsole().OLn("Missing Timelimit in config, forcing to: %d seconds", m_nTimeLimitSecs);
-    }
+    validateAsInt(
+        m_nTimeLimitSecs,
+        "Timelimit", GameMode::szCvarSvGmTimeLimit,
+        GameMode::nSvGmTimeLimitSecsDef, GameMode::nSvGmTimeLimitSecsMin, GameMode::nSvGmTimeLimitSecsMax,
+        "seconds");
 
     if (!m_pge.getConfigProfiles().getVars()[CVAR_CL_UPDATERATE].getAsString().empty())
     {
@@ -446,53 +392,47 @@ void proofps_dd::Config::validate()
     }
     m_bTrading = m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmTrading].getAsBool();
 
-    if (!m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmInitialFiatBudget].getAsString().empty())
-    {
-        if ((m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmInitialFiatBudget].getAsInt() >= GameMode::nSvRgmInitialFiatBudgetMin) &&
-            (m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmInitialFiatBudget].getAsInt() <= GameMode::nSvRgmInitialFiatBudgetMax))
-        {
-            m_nPlayerInitialFiatBudget = m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmInitialFiatBudget].getAsInt();
-            getConsole().OLn("Player Initial Fiat Budget from config: %d USD", m_nPlayerInitialFiatBudget);
-        }
-        else
-        {
-            m_nPlayerInitialFiatBudget = GameMode::nSvRgmInitialFiatBudgetDef;
-            getConsole().EOLn("ERROR: Invalid Player Initial Fiat Budget in config: %s, forcing default: %d USD",
-                m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmInitialFiatBudget].getAsString().c_str(),
-                m_nPlayerInitialFiatBudget);
-            m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmInitialFiatBudget].Set(GameMode::nSvRgmInitialFiatBudgetDef);
-        }
-    }
-    else
-    {
-        m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmInitialFiatBudget].Set(GameMode::nSvRgmInitialFiatBudgetDef);
-        m_nPlayerInitialFiatBudget = GameMode::nSvRgmInitialFiatBudgetDef;
-        getConsole().OLn("Missing Player Initial Fiat Budget in config, forcing default: %d USD", m_nPlayerInitialFiatBudget);
-    }
+    validateAsInt(
+        m_nPlayerInitialFiatBudget,
+        "Player Initial Fiat Budget", GameMode::szCvarSvRgmInitialFiatBudget,
+        GameMode::nSvRgmInitialFiatBudgetDef, GameMode::nSvRgmInitialFiatBudgetMin, GameMode::nSvRgmInitialFiatBudgetMax,
+        "USD");
+   
+    validateAsInt(
+        m_nMarketOpenDurationSecs,
+        "Market Open Duration", GameMode::szCvarSvRgmMarketOpenDurationSecs,
+        GameMode::nSvRgmMarketOpenDurationSecsDef, GameMode::nSvRgmMarketOpenDurationSecsMin, GameMode::nSvRgmMarketOpenDurationSecsMax,
+        "seconds");
 
-    if (!m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmMarketOpenDurationSecs].getAsString().empty())
-    {
-        if ((m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmMarketOpenDurationSecs].getAsInt() >= GameMode::nSvRgmMarketOpenDurationSecsMin) &&
-            (m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmMarketOpenDurationSecs].getAsInt() <= GameMode::nSvRgmMarketOpenDurationSecsMax))
-        {
-            m_nMarketOpenDurationSecs = m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmMarketOpenDurationSecs].getAsInt();
-            getConsole().OLn("Market Open Duration from config: %d seconds", m_nMarketOpenDurationSecs);
-        }
-        else
-        {
-            m_nMarketOpenDurationSecs = GameMode::nSvRgmMarketOpenDurationSecsDef;
-            getConsole().EOLn("ERROR: Invalid Market Open Duration in config: %s, forcing default: %d seconds",
-                m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmMarketOpenDurationSecs].getAsString().c_str(),
-                m_nMarketOpenDurationSecs);
-            m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmMarketOpenDurationSecs].Set(GameMode::nSvRgmMarketOpenDurationSecsDef);
-        }
-    }
-    else
-    {
-        m_pge.getConfigProfiles().getVars()[GameMode::szCvarSvRgmMarketOpenDurationSecs].Set(GameMode::nSvRgmMarketOpenDurationSecsDef);
-        m_nMarketOpenDurationSecs = GameMode::nSvRgmMarketOpenDurationSecsDef;
-        getConsole().OLn("Missing Market Open Duration in config, forcing default: %d seconds", m_nMarketOpenDurationSecs);
-    }
+    validateAsInt(
+        m_nRewardEnemyKill,
+        "Enemy Kill Reward", GameMode::szCvarSvRgmRewardEnemyKill,
+        GameMode::nSvRgmRewardEnemyKillDef, GameMode::nSvRgmRewardEnemyKillMin, GameMode::nSvRgmRewardEnemyKillMax,
+        "USD");
+
+    validateAsInt(
+        m_nPenaltyTeamKill,
+        "Team Kill Penalty", GameMode::szCvarSvRgmPenaltyTeamKill,
+        GameMode::nSvRgmPenaltyTeamKillDef, GameMode::nSvRgmPenaltyTeamKillMin, GameMode::nSvRgmPenaltyTeamKillMax,
+        "USD");
+
+    validateAsInt(
+        m_nRewardRoundWin,
+        "Round Win Reward", GameMode::szCvarSvRgmRewardRoundWin,
+        GameMode::nSvRgmRewardRoundWinDef, GameMode::nSvRgmRewardRoundWinMin, GameMode::nSvRgmRewardRoundWinMax,
+        "USD");
+
+    validateAsInt(
+        m_nRewardRoundLoseBase,
+        "Round Lose Compensation Base", GameMode::szCvarSvRgmRewardRoundLoseBase,
+        GameMode::nSvRgmRewardRoundLoseBaseDef, GameMode::nSvRgmRewardRoundLoseBaseMin, GameMode::nSvRgmRewardRoundLoseBaseMax,
+        "USD");
+
+    validateAsInt(
+        m_nRewardRoundLoseConsecExtra,
+        "Consec. Round Lose Compensation Extra", GameMode::szCvarSvRgmRewardRoundLoseConsecExtra,
+        GameMode::nSvRgmRewardRoundLoseConsecExtraDef, GameMode::nSvRgmRewardRoundLoseConsecExtraMin, GameMode::nSvRgmRewardRoundLoseConsecExtraMax,
+        "USD");
 
     if (!bIsRoundGame)
     {
@@ -619,6 +559,31 @@ const int& proofps_dd::Config::getMarketOpenDurationSecs() const
 const int& proofps_dd::Config::getPlayerInitialFiatBudget() const
 {
     return m_nPlayerInitialFiatBudget;
+}
+
+const int& proofps_dd::Config::getRewardForEnemyKill() const
+{
+    return m_nRewardEnemyKill;
+}
+
+const int& proofps_dd::Config::getPenaltyForTeamKill() const
+{
+    return m_nPenaltyTeamKill;
+}
+
+const int& proofps_dd::Config::getRewardForRoundWin() const
+{
+    return m_nRewardRoundWin;
+}
+
+const int& proofps_dd::Config::getCompensationBaseForRoundLost() const
+{
+    return m_nRewardRoundLoseBase;
+}
+
+const int& proofps_dd::Config::getCompensationExtraForConsecutiveRoundLost() const
+{
+    return m_nRewardRoundLoseConsecExtra;
 }
 
 const int proofps_dd::Config::getMedkitPrice() const
@@ -984,4 +949,37 @@ proofps_dd::Config::Config(
 
 proofps_dd::Config::~Config()
 {
+}
+
+void proofps_dd::Config::validateAsInt(
+    int& nVar,
+    const char* szFriendlyName, const char* szCvarName,
+    const int& nValueDef, const int& nValueMin, const int& nValueMax,
+    const char* szUnit)
+{
+    assert(strlen(szCvarName) > 0);
+    auto& cvar = m_pge.getConfigProfiles().getVars()[szCvarName];
+
+    assert(strlen(szFriendlyName) > 0);
+    if (cvar.getAsString().empty())
+    {
+        cvar.Set(nValueDef);
+        nVar = nValueDef;
+        getConsole().OLn("Missing %s in config, forcing default: %d %s", szFriendlyName, nVar, szUnit);
+        return;
+    }
+
+    if ((cvar.getAsInt() >= nValueMin) && (cvar.getAsInt() <= nValueMax))
+    {
+        nVar = cvar.getAsInt();
+        getConsole().OLn("%s from config: %d %s", szFriendlyName, nVar, szUnit);
+    }
+    else
+    {
+        nVar = nValueDef;
+        getConsole().EOLn(
+            "ERROR: Invalid %s in config: %s, forcing default: %d %s",
+            szFriendlyName, cvar.getAsString().c_str(), nVar, szUnit);
+        cvar.Set(nValueDef);
+    }
 }

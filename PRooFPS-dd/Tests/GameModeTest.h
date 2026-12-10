@@ -4510,6 +4510,9 @@ private:
         b &= assertEqualsEz(1u, trg->getTeamRoundWins(1), gamemode, true /* testing as server */, "team 1 round wins 2");
         b &= assertEqualsEz(0u, trg->getTeamRoundWins(2), gamemode, true /* testing as server */, "team 2 round wins 2");
         b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 2");
+        b &= assertEqualsEz(1, trg->getCurrentRoundWinnerTeam_InThisTick(), gamemode, true /* testing as server */, "current round winner 2");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(1), gamemode, true /* testing as server */, "consec round losts 2 team 1");
+        b &= assertEqualsEz(1u, trg->getTeamConsecutiveRoundLosts(2), gamemode, true /* testing as server */, "consec round losts 2 team 2");
         /* round winning not necessarily means game win */
         b &= assertFalseEz(gm->isGameWon(), gamemode, true /* testing as server */, "game won 1");
 
@@ -4539,6 +4542,9 @@ private:
         b &= assertEqualsEz(1u, trg->getTeamRoundWins(1), gamemode, true /* testing as server */, "team 1 round wins 3");
         b &= assertEqualsEz(1u, trg->getTeamRoundWins(2), gamemode, true /* testing as server */, "team 2 round wins 3");
         b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 4");
+        b &= assertEqualsEz(2, trg->getCurrentRoundWinnerTeam_InThisTick(), gamemode, true /* testing as server */, "current round winner 4");
+        b &= assertEqualsEz(1u, trg->getTeamConsecutiveRoundLosts(1), gamemode, true /* testing as server */, "consec round losts 4 team 1");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(2), gamemode, true /* testing as server */, "consec round losts 4 team 2");
         
         /* round winning not necessarily means game win */
         b &= assertFalseEz(gm->isGameWon(), gamemode, true /* testing as server */, "game won 2");
@@ -4569,6 +4575,9 @@ private:
         b &= assertEqualsEz(2u, trg->getTeamRoundWins(1), gamemode, true /* testing as server */, "team 1 round wins 4");
         b &= assertEqualsEz(1u, trg->getTeamRoundWins(2), gamemode, true /* testing as server */, "team 2 round wins 4");
         b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 6");
+        b &= assertEqualsEz(1, trg->getCurrentRoundWinnerTeam_InThisTick(), gamemode, true /* testing as server */, "current round winner 6");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(1), gamemode, true /* testing as server */, "consec round losts 6 team 1");
+        b &= assertEqualsEz(1u, trg->getTeamConsecutiveRoundLosts(2), gamemode, true /* testing as server */, "consec round losts 6 team 2");
         /* finally hit game round win limit */
         b &= assertTrueEz(gm->isGameWon(), gamemode, true /* testing as server */, "game won 3");
 
@@ -4677,6 +4686,9 @@ private:
         b &= assertEqualsEz(1u, trg->getTeamRoundWins(1), gamemode, true /* testing as server */, "team 1 round wins 2");
         b &= assertEqualsEz(0u, trg->getTeamRoundWins(2), gamemode, true /* testing as server */, "team 2 round wins 2");
         b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 2");
+        b &= assertEqualsEz(1, trg->getCurrentRoundWinnerTeam_InThisTick(), gamemode, true /* testing as server */, "current round winner 2");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(1), gamemode, true /* testing as server */, "consec round losts 2 team 1");
+        b &= assertEqualsEz(1u, trg->getTeamConsecutiveRoundLosts(2), gamemode, true /* testing as server */, "consec round losts 2 team 2");
         /* round winning not necessarily means game win */
         b &= assertFalseEz(gm->isGameWon(), gamemode, true /* testing as server */, "game won 1");
 
@@ -4723,6 +4735,9 @@ private:
         b &= assertEqualsEz(1u, trg->getTeamRoundWins(1), gamemode, true /* testing as server */, "team 1 round wins 3");
         b &= assertEqualsEz(1u, trg->getTeamRoundWins(2), gamemode, true /* testing as server */, "team 2 round wins 3");
         b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 4");
+        b &= assertEqualsEz(2, trg->getCurrentRoundWinnerTeam_InThisTick(), gamemode, true /* testing as server */, "current round winner 4");
+        b &= assertEqualsEz(1u, trg->getTeamConsecutiveRoundLosts(1), gamemode, true /* testing as server */, "consec round losts 4 team 1");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(2), gamemode, true /* testing as server */, "consec round losts 4 team 2");
         /* round winning not necessarily means game win */
         b &= assertFalseEz(gm->isGameWon(), gamemode, true /* testing as server */, "game won 2");
 
@@ -4765,6 +4780,9 @@ private:
         b &= assertEqualsEz(1u, trg->getTeamRoundWins(1), gamemode, true /* testing as server */, "team 1 round wins 4");
         b &= assertEqualsEz(2u, trg->getTeamRoundWins(2), gamemode, true /* testing as server */, "team 2 round wins 4");
         b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 6");
+        b &= assertEqualsEz(2, trg->getCurrentRoundWinnerTeam_InThisTick(), gamemode, true /* testing as server */, "current round winner 6");
+        b &= assertEqualsEz(2u, trg->getTeamConsecutiveRoundLosts(1), gamemode, true /* testing as server */, "consec round losts 6 team 1");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(2), gamemode, true /* testing as server */, "consec round losts 6 team 2");
         /* round winning not necessarily means game win */
         b &= assertTrueEz(gm->isGameWon(), gamemode, true /* testing as server */, "game won 3");
 
@@ -6041,6 +6059,9 @@ private:
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::WaitForReset,
             trg->getFSM().getState(), gamemode, true /* server */, "FSM state 5");
         b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 5");
+        b &= assertEqualsEz(1, trg->getCurrentRoundWinnerTeam_InThisTick(), gamemode, true /* testing as server */, "current round winner 5");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(1), gamemode, true /* testing as server */, "consec round losts 5 team 1");
+        b &= assertEqualsEz(1u, trg->getTeamConsecutiveRoundLosts(2), gamemode, true /* testing as server */, "consec round losts 5 team 2");
 
         trg->serverTickUpdateWinningConditions(m_network);
 
@@ -6138,7 +6159,7 @@ private:
         b &= assertEqualsEz(
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::Prepare,
             trg->getFSM().getState(), gamemode, false /* server */, "FSM state 1");
-        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 1");
+        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, false /* testing as client */, "round has just been won 1");
 
         trg->clientTickUpdateWinningConditions(m_network);
 
@@ -6150,7 +6171,7 @@ private:
         b &= assertEqualsEz(
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::Prepare,
             trg->getFSM().getState(), gamemode, false /* server */, "FSM state 2");
-        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 2");
+        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, false /* testing as client */, "round has just been won 2");
 
         trg->clientTickUpdateWinningConditions(m_network);
 
@@ -6166,7 +6187,7 @@ private:
         b &= assertEqualsEz(
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::Play,
             trg->getFSM().getState(), gamemode, false /* server */, "FSM state 3");
-        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 3");
+        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, false /* testing as client */, "round has just been won 3");
 
         trg->clientTickUpdateWinningConditions(m_network);
 
@@ -6178,7 +6199,7 @@ private:
         b &= assertEqualsEz(
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::Play,
             trg->getFSM().getState(), gamemode, false /* server */, "FSM state 4");
-        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 4");
+        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, false /* testing as client */, "round has just been won 4");
 
         trg->clientTickUpdateWinningConditions(m_network);
 
@@ -6194,7 +6215,11 @@ private:
         b &= assertEqualsEz(
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::WaitForReset,
             trg->getFSM().getState(), gamemode, false /* server */, "FSM state 5");
-        b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 5");
+        b &= assertTrueEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, false /* testing as client */, "round has just been won 5");
+        // client does NOT know about current round winner team, neither about consecutive round losts
+        b &= assertEqualsEz(0, trg->getCurrentRoundWinnerTeam_InThisTick(), gamemode, false /* testing as client */, "current round winner 5");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(1), gamemode, false /* testing as client */, "consec round losts 5 team 1");
+        b &= assertEqualsEz(0u, trg->getTeamConsecutiveRoundLosts(2), gamemode, false /* testing as client */, "consec round losts 5 team 2");
 
         trg->clientTickUpdateWinningConditions(m_network);
 
@@ -6206,7 +6231,7 @@ private:
         b &= assertEqualsEz(
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::WaitForReset,
             trg->getFSM().getState(), gamemode, false /* server */, "FSM state 6");
-        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 6");
+        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, false /* testing as client */, "round has just been won 6");
 
         trg->clientTickUpdateWinningConditions(m_network);
 
@@ -6225,7 +6250,7 @@ private:
         b &= assertEqualsEz(
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::Prepare,
             trg->getFSM().getState(), gamemode, false /* server */, "FSM state 7");
-        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 7");
+        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, false /* testing as client */, "round has just been won 7");
 
         trg->clientTickUpdateWinningConditions(m_network);
 
@@ -6237,7 +6262,7 @@ private:
         b &= assertEqualsEz(
             proofps_dd::TeamRoundGameMode::RoundStateFSM::RoundState::Prepare,
             trg->getFSM().getState(), gamemode, false /* server */, "FSM state 8");
-        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, true /* testing as server */, "round has just been won 8");
+        b &= assertFalseEz(trg->hasCurrentRoundJustBeenWon_InThisTick(), gamemode, false /* testing as client */, "round has just been won 8");
 
         trg->clientTickUpdateWinningConditions(m_network);
 

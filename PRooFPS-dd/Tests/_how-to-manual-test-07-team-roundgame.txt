@@ -7,6 +7,9 @@
   ###################################################################################
 */
 
+ - Finance-specific tests are in the separate file:
+   _how-to-manual-test-08-finance.txt
+ 
  - Due to many tests in this file concentrate on Spectator Mode / Forced-Spectating, and when to
    actually allow a player to spawn on the map, visibility state of players and their weapons need
    to be checked often, therefore doing these tests on a small map is recommended, e.g.

@@ -121,6 +121,11 @@ namespace proofps_dd
         const bool& isFinanceEnabled() const;
         const int& getMarketOpenDurationSecs() const;
         const int& getPlayerInitialFiatBudget() const;
+        const int& getRewardForEnemyKill() const;
+        const int& getPenaltyForTeamKill() const;
+        const int& getRewardForRoundWin() const;
+        const int& getCompensationBaseForRoundLost() const;
+        const int& getCompensationExtraForConsecutiveRoundLost() const;
         const int getMedkitPrice() const;
         const int getArmorPrice() const;
         const int getJetLaxPrice() const;
@@ -194,6 +199,13 @@ namespace proofps_dd
         bool m_bFinance = true;
         int m_nMarketOpenDurationSecs = GameMode::nSvRgmMarketOpenDurationSecsDef;
         int m_nPlayerInitialFiatBudget = GameMode::nSvRgmInitialFiatBudgetDef;
+
+        int m_nRewardEnemyKill = GameMode::nSvRgmRewardEnemyKillDef;
+        int m_nPenaltyTeamKill = GameMode::nSvRgmPenaltyTeamKillDef;
+        int m_nRewardRoundWin = GameMode::nSvRgmRewardRoundWinDef;
+        int m_nRewardRoundLoseBase = GameMode::nSvRgmRewardRoundLoseBaseDef;
+        int m_nRewardRoundLoseConsecExtra = GameMode::nSvRgmRewardRoundLoseConsecExtraDef;
+
         bool m_bTrading = true;
 
         bool m_bPickupableItemsPresent = true;
@@ -219,6 +231,16 @@ namespace proofps_dd
         Config& operator=(const Config&) = delete;
         Config(Config&&) = delete;
         Config&& operator=(Config&&) = delete;
+
+        void validateAsInt(
+            int& nVar,
+            const char* szFriendlyName,
+            const char* szCvarName,
+            const int& nValueDef,
+            const int& nValueMin,
+            const int& nValueMax,
+            const char* szUnit
+        );
 
     }; // class Config
 
