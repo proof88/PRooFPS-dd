@@ -129,6 +129,10 @@ void proofps_dd::PlayerHandling::handlePlayerDied(
         // hide xhair in this moment, and later some other logic shall explicitly show it again, either when respawning or
         // when forced spectating is actually active, etc.
         xhair.hide();
+        if (m_gui.getInGameMenuState() == GUI::InGameMenuState::Buy)
+        {
+            m_gui.showHideInGameBuyMenu();
+        }
     }
 
     // design was good until this line, in the future we should change MsgDeathNotificationFromServer to be injected also to server, thus
