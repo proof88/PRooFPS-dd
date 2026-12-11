@@ -1319,7 +1319,10 @@ void proofps_dd::PRooFPSddPGE::updateVisualsForGameModeShared(const GameMode* gm
             getConsole().EOLn("PRooFPSddPGE::%s() round state transition to WaitForReset detected in this frame or tick", __func__);
             m_gui.getXHair()->showAboveText("ROUND ENDED!");
             m_gui.getServerEvents()->addRoundEndEvent();
-            serverRewardTeams(*trg);
+            if (getNetwork().isServer())
+            {
+                serverRewardTeams(*trg);
+            }
         }
     }
 

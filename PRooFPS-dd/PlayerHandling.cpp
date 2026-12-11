@@ -1549,10 +1549,10 @@ bool proofps_dd::PlayerHandling::handleUserUpdateFromServer(
         if (bOriginalExpectingStartPos || msg.m_bRespawn)
         {
             // We might be after map change, do not show any HP change for refilled HP!
-            // Even though Player instances are recreated, this static var remembers, so we need to reset it.
+            // Even though Player instances are recreated, this static var remembers, so we need to reset them.
             nPrevHP = 100;
             nPrevAP = 0;
-            nPrevFiatMoney = GameMode::nSvRgmInitialFiatBudgetDef;
+            nPrevFiatMoney = static_cast<int>(std::truncf(std::as_const(player).getFiatMoney()));
         }
         else
         {
@@ -1579,6 +1579,8 @@ bool proofps_dd::PlayerHandling::handleUserUpdateFromServer(
             if (nCurrentFiatMoney != nPrevFiatMoney)
             {
                 const int nValueChange = nCurrentFiatMoney - nPrevFiatMoney;
+                getConsole().EOLn("%s: nPrevFiatMoney: %d, nCurrentFiatMoney: %d, nValueChange: %d!",
+                    __func__, nPrevFiatMoney, nCurrentFiatMoney, nValueChange);
                 m_gui.getPlayerFiatMoneyChangeEvents()->addEvent(std::to_string(nValueChange));
                 nPrevFiatMoney = nCurrentFiatMoney;
             }

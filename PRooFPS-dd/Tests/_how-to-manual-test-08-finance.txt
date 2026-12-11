@@ -45,6 +45,9 @@
  - If the Market is open and player has the Buy menu open, it shall automatically close
    upon the "Market closed" notification.
 
+ - If the Market is open and player has the Buy menu open, it shall automatically close
+   upon dieing.
+
  - Positive tests: if the Market is open, the player can open the Buy menu when alive, and:
    - can see all available items,
    - can buy items if item price is less or equal than the player's available fiat money and
@@ -94,4 +97,3 @@
      - 1400 after first lost round,
      - 1400 + 500 after 2 consecutively lost rounds,
      - 1400 + 2 x 500 after 3 consecutively lost rounds, etc.
-   - 
