@@ -20,7 +20,7 @@ type = ranged
 # Price in fiat money.
 # Relevant only when server option Finance is enabled.
 # Cannot be negative. Parsed as integer (no decimal part).
-price = 2500
+price = 4500
 
 # Price of a pack of ammunition in fiat money.
 # A pack of ammunition is:
@@ -28,7 +28,7 @@ price = 2500
 # - "reloadable" number of bullets otherwise (weapon is reloadable).
 # Relevant only when server option Finance is enabled.
 # Cannot be negative. Parsed as integer (no decimal part).
-price_ammo = 60
+price_ammo = 400
 
 ############
 #          #

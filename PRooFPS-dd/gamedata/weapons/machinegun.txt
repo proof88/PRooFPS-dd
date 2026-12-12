@@ -28,7 +28,7 @@ price = 3000
 # - "reloadable" number of bullets otherwise (weapon is reloadable).
 # Relevant only when server option Finance is enabled.
 # Cannot be negative. Parsed as integer (no decimal part).
-price_ammo = 30
+price_ammo = 200
 
 ############
 #          #
