@@ -357,6 +357,8 @@ void proofps_dd::GUI::shutdown()
         m_pMinimap = nullptr;
     }
 
+    cleanInGameBuyMenu();
+
     // no need to destroy Dear ImGui since its resources are managed by PURE/PGE
 
     m_pFontMarkdownDefault = nullptr;
@@ -434,6 +436,7 @@ void proofps_dd::GUI::showHideInGameBuyMenu()
     else if (m_currentMenuInInGameMenu == InGameMenuState::Buy)
     {
         m_currentMenuInInGameMenu = InGameMenuState::None;
+        cleanInGameBuyMenu();
     }
 }
 
@@ -745,6 +748,9 @@ ImVec4 proofps_dd::GUI::m_colorExtraText_CountdownTimerForRespawnOrForcedSpectat
 bool proofps_dd::GUI::m_bShowHealthAndArmor = false;
 
 proofps_dd::GUI::InGameMenuState proofps_dd::GUI::m_currentMenuInInGameMenu = proofps_dd::GUI::InGameMenuState::None;
+std::vector<proofps_dd::GUI::BuyMenuEntry> proofps_dd::GUI::m_vecBuyMenuEntries{};
+const Weapon* proofps_dd::GUI::m_wpnShowDetail = nullptr;
+proofps_dd::MapItemType proofps_dd::GUI::m_mapItemTypeShowDetail = proofps_dd::MapItemType::ITEM_HEALTH;
 
 proofps_dd::XHair* proofps_dd::GUI::m_pXHair = nullptr;
 proofps_dd::Minimap* proofps_dd::GUI::m_pMinimap = nullptr;
@@ -3018,7 +3024,6 @@ static ImGuiKey_ char2ImGuiKey(const char& c)
 }
 
 float proofps_dd::GUI::buildBuyMenuEntries(
-    std::vector<proofps_dd::GUI::BuyMenuEntry>& vec,
     const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer)
 {
     assert(m_pMapPlayers);
@@ -3027,14 +3032,14 @@ float proofps_dd::GUI::buildBuyMenuEntries(
         return 0.f;
     }
 
-    // TODO: clear vec upon shutdown to handle game restart case
-
     static float fLabelMaxLength = 0.f;
-    if (!vec.empty())
+    if (!m_vecBuyMenuEntries.empty())
     {
         // no need to rebuild
         return fLabelMaxLength;
     }
+
+    fLabelMaxLength = 0.f;
 
     for (int i = 0; i < 2; i++)
     {
@@ -3052,16 +3057,16 @@ float proofps_dd::GUI::buildBuyMenuEntries(
             if (wpn)
             {
                 sLabel = std::string(1, elem.first) + " - " + wpn->getName();
-                vec.push_back(
+                m_vecBuyMenuEntries.push_back(
                     { sLabel, wpn->getFilename(), char2ImGuiKey(elem.first), elem.second });
             }
             else
             {
                 sLabel = std::string(1, elem.first) + " - " + MapItem::toString(elem.second);
-                vec.push_back(
+                m_vecBuyMenuEntries.push_back(
                     { sLabel, "", char2ImGuiKey(elem.first), elem.second });
             }
-            assert(vec.back().m_eKeyCode != ImGuiKey_None);
+            assert(m_vecBuyMenuEntries.back().m_eKeyCode != ImGuiKey_None);
 
             const auto fCurrentWpnNameTextSizeWidth = ImGui::CalcTextSize(sLabel.c_str()).x;
             if (fCurrentWpnNameTextSizeWidth > fLabelMaxLength)
@@ -3405,9 +3410,8 @@ void proofps_dd::GUI::drawInGameBuyMenu(
     // would be good to have this value saved in the class, but for now I'm just copy-pasting it from GUI::initialize():
     const float fWindowWidthMinPixels = ImGui::CalcTextSize(szWindowTitleTemplate).x + 2 * ImGui::GetStyle().WindowPadding.x;
 
-    static std::vector<BuyMenuEntry> vecBuyMenuEntries;
-    const float fWpnNameMaxLength = buildBuyMenuEntries(vecBuyMenuEntries, itCurrentPlayer);
-    const bool bHaveWeaponData = ((fWpnNameMaxLength > 0.f) && !vecBuyMenuEntries.empty());
+    const float fWpnNameMaxLength = buildBuyMenuEntries(itCurrentPlayer);
+    const bool bHaveWeaponData = ((fWpnNameMaxLength > 0.f) && !m_vecBuyMenuEntries.empty());
 
     const float fButtonWidthMinPixels = fWpnNameMaxLength + 2 * ImGui::GetStyle().FramePadding.x;
     const float fButtonHeightMinPixels = m_fFontSizePxHudGeneralScaled + 2 * ImGui::GetStyle().FramePadding.y;
@@ -3419,7 +3423,7 @@ void proofps_dd::GUI::drawInGameBuyMenu(
         fWpnNameMaxLength * 2 + 30 /* because the name of the hovered weapon will be placed on the right side too */);
 
     constexpr int nTextRows = 4; /* 2 x (window title on top + notice text at bottom) */
-    const int nButtonRows = vecBuyMenuEntries.size();
+    const int nButtonRows = m_vecBuyMenuEntries.size();
     const float fContentHeight =
         m_fFontSizePxHudGeneralScaled * nTextRows +
         nButtonRows * fBtnHeight +
@@ -3476,16 +3480,18 @@ void proofps_dd::GUI::drawInGameBuyMenu(
         assert(itCurrentPlayer != m_pMapPlayers->end());
         const WeaponManager& wpnMgr = itCurrentPlayer->second.getWeaponManager();
 
-        // by default show details of the 1st weapon in the list,
-        // can become null, see later
-        static const Weapon* wpnShowDetail = wpnMgr.getWeaponByFilename(vecBuyMenuEntries.begin()->m_sKeyToWpnMgr);
-        static MapItemType mapItemTypeShowDetail = MapItemType::ITEM_HEALTH;
+        // If we are here, we can be sure m_vecBuyMenuEntries has at least 1 weapon.
+        // By default show details of the 1st weapon in the list, can become null, see later.
+        if (!m_wpnShowDetail)
+        {
+            m_wpnShowDetail = wpnMgr.getWeaponByFilename(m_vecBuyMenuEntries.begin()->m_sKeyToWpnMgr);
+        }
 
         const int eBuyingItemType = getSelectedBuyMenuItemType(
-            vecBuyMenuEntries,
+            m_vecBuyMenuEntries,
             wpnMgr,
-            &wpnShowDetail,
-            mapItemTypeShowDetail,
+            &m_wpnShowDetail,
+            m_mapItemTypeShowDetail,
             fBtnWidth,
             fBtnHeight);
 
@@ -3498,19 +3504,19 @@ void proofps_dd::GUI::drawInGameBuyMenu(
             ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled,
             sNotice);
         
-        if (wpnShowDetail)
+        if (m_wpnShowDetail)
         {
             drawWeaponDetails(
                 fBeginPosX + fBtnWidth + 20.f,
                 fBeginPosY + fBtnHeight / 2.f,
-                *wpnShowDetail, mapItemTypeShowDetail, itCurrentPlayer->second);
+                *m_wpnShowDetail, m_mapItemTypeShowDetail, itCurrentPlayer->second);
         }
         else
         {
             drawNonWeaponItemDetails(
                 fBeginPosX + fBtnWidth + 20.f,
                 fBeginPosY + fBtnHeight / 2.f,
-                mapItemTypeShowDetail, itCurrentPlayer->second);
+                m_mapItemTypeShowDetail, itCurrentPlayer->second);
         }
 
         if (bCloseThisPopup)
@@ -3525,6 +3531,12 @@ void proofps_dd::GUI::drawInGameBuyMenu(
 
     style.Colors[ImGuiCol_PopupBg] = prevPopupBgColor;
 } // drawInGameBuyMenu()
+
+void proofps_dd::GUI::cleanInGameBuyMenu()
+{
+    m_vecBuyMenuEntries.clear();
+    m_wpnShowDetail = nullptr;
+}
 
 /**
 * @param itCurrentPlayer Might be invalid if for any reason the current player is not in m_pMapPlayers.

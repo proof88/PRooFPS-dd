@@ -217,6 +217,9 @@ namespace proofps_dd
         static ServerRestartGameCallback m_cbServerSoftRestartGame;
         static ServerRestartGameCallback m_cbServerHardRestartGame;
         static InGameMenuState m_currentMenuInInGameMenu;
+        static std::vector<BuyMenuEntry> m_vecBuyMenuEntries;
+        static const Weapon* m_wpnShowDetail;
+        static MapItemType m_mapItemTypeShowDetail;
 
         /* Misc */
 
@@ -410,13 +413,13 @@ namespace proofps_dd
             const proofps_dd::MapItemType& mit,
             const proofps_dd::Player& player);
         static float proofps_dd::GUI::buildBuyMenuEntries(
-            std::vector<proofps_dd::GUI::BuyMenuEntry>& vec,
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
         static bool processSelectedBuyMenuItemType(
             const int& eBuyingItemType,
             const proofps_dd::Player& player);
         static void drawInGameBuyMenu(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
+        static void cleanInGameBuyMenu();
         static void drawInGameMenu(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
 
