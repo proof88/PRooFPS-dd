@@ -5355,7 +5355,7 @@ float proofps_dd::GUI::drawClientConnectionDebugInfo(float fThisRowY)
 
     const float fRowSizeY = m_fFontSizePxHudGeneralScaled + 1.f /* drawTextHighlighted() generates 1 px taller bg rect */;
 
-    fThisRowY += 2 * fRowSizeY;
+    fThisRowY += fRowSizeY;
 
     static constexpr float fIndentX = 20.f;
 
@@ -5416,11 +5416,11 @@ void proofps_dd::GUI::drawGameServerConfig(const int& nYPosBiasToMinimapBottom)
 
     if (!m_pNetworking->isServer())
     {
-        fThisRowY += 2 * fRowSizeY;
+        fThisRowY += fRowSizeY;
         drawTextHighlighted(fGameInfoPagesStartX + fIndentX, fThisRowY, std::string("Received: ") + (m_pConfig->isServerInfoReceived() ? "YES" : "NO"));
     }
 
-    fThisRowY += 2 * fRowSizeY;
+    fThisRowY += fRowSizeY;
 
     drawTextHighlighted(
         fGameInfoPagesStartX + fIndentX, fThisRowY,
@@ -5530,7 +5530,7 @@ void proofps_dd::GUI::drawGameServerConfig(const int& nYPosBiasToMinimapBottom)
     const float fGameInfoPagesCol2StartX = ImGui::GetWindowSize().x * 0.5f;
     drawTextHighlighted(fGameInfoPagesCol2StartX, fThisRowY, "Resource Usage");
 
-    fThisRowY += 2 * fRowSizeY;
+    fThisRowY += fRowSizeY;
     drawTextHighlighted(
         fGameInfoPagesCol2StartX + fIndentX, fThisRowY,
         std::string("BulletPool: ") + std::to_string(m_pPge->getBullets().size()) + " / " + std::to_string(m_pPge->getBullets().capacity()) + " elems (" +
