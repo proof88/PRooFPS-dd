@@ -8,7 +8,7 @@
   * [Summary](#summary)
   * [Try the Game](#try-the-game)
     + [Run the Game](#run-the-game)
-    + [Keyboard, Mouse](#keyboard--mouse)
+    + [Keyboard, Mouse](#keyboard-mouse)
     + [User Manual](#user-manual)
     + [Debugging](#debugging)
   * [FAQ](#faq)
