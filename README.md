@@ -45,13 +45,31 @@ From the main menu, you can either start a new server or join to an existing one
 
 ### Keyboard, Mouse
 
-**Movement**
+**Basic Movement**
 
  - **A/D, LEFT/RIGHT:** strafe: move the player in either left or right direction;
  - **LSHIFT:** toggle move speed: walking or running;
  - **SPACE/W:** jump when on foot, ascent with flying device;
  - **LCTRL:** crouch/duck (both on foot and in air with or without flying device);
  - **S:** descent with flying device.
+
+**Weapons**
+
+ - **1,2,3,4,5,6,7,8 / Mouse Wheel**: change weapon (knife, pistol, machine gun, bazooka, pusha, machine pistol, shotgun, grenade launcher);
+ - **R**: reload current weapon;
+ - **Mouse Click**: attack (fire weapon).
+
+**Misc**
+
+ - **B:** show/hide Buy menu (only if Finance option is enabled);
+ - **E:** toggle/use current inventory item;
+ - **TAB:** show frag table, server config, client live network data;
+ - **M:** enter spectator mode or select team;
+ - **H:** server admin menu (restart game, switch to next map based on mapcycle.txt, etc.);
+ - **ENTER/RETURN:** if `testing=true` CVAR is defined, it makes a dump of testing data into `RegTestDumpServer.txt` or `RegTestDumpClient.txt`;
+ - **T**: if instance is server, it respawns the player to a random spawnpoint and dumps debug data to console window.
+
+**Advanced Movement**
 
 **On-the-ground somersault**: hold crouch/duck key down, then press the appropriate strafe key twice (depending on in which direction you want to perform the somersault).
 
@@ -71,21 +89,6 @@ If you are hitting the side of another wall during a wall jump, just **hit the j
 The angle of next consecutive (chained) wall jumps uses the angle of the first wall jump, just automatically inverting it on the horizontal axis.  
 This way, consecutive wall jumps can be triggered without the need of pressing the strafe key or moving the X-Hair to set the angle of wall jump.  
 Using this technique you can even continuously bounce yourself upwards between 2 close walls if the initial wall jump angle is set properly.
-
-**Weapons**
-
- - **1,2,3,4,5,6,7,8 / Mouse Wheel**: change weapon (knife, pistol, machine gun, bazooka, pusha, machine pistol, shotgun, grenade launcher);
- - **R**: reload current weapon;
- - **Mouse Click**: attack (fire weapon).
-
-**Misc**
-
- - **E:** toggle/use current inventory item;
- - **TAB:** show frag table, server config, client live network data;
- - **M:** enter spectator mode or select team;
- - **H:** server admin menu (restart game, switch to next map based on mapcycle.txt, etc.);
- - **ENTER/RETURN:** if `testing=true` CVAR is defined, it makes a dump of testing data into `RegTestDumpServer.txt` or `RegTestDumpClient.txt`;
- - **T**: if instance is server, it respawns the player to a random spawnpoint and dumps debug data to console window.
 
 ### User Manual
 
