@@ -34,6 +34,7 @@ namespace proofps_dd
         enum PlayerAppActionRequest
         {
             None,
+            OpenedInGameMenu,
             Exit
         };
 
@@ -138,7 +139,8 @@ namespace proofps_dd
             proofps_dd::GameMode& gameMode,
             pge_network::PgePacket& pkt,
             proofps_dd::Player& player,
-            PureObject3D& objXHair);
+            PureObject3D& objXHair,
+            const proofps_dd::InputHandling::PlayerAppActionRequest& playerActionReq);
 
         void clientUpdatePlayerAsPerInputAndSendUserCmdMoveToServer(
             pge_network::PgePacket& pkt,

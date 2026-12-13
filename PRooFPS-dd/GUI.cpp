@@ -403,17 +403,23 @@ void proofps_dd::GUI::hideInGameMenu()
     m_currentMenuInInGameMenu = InGameMenuState::None;
 }
 
-void proofps_dd::GUI::showHideInGameTeamSelectMenu()
+/**
+* @return True if toggle results in showing the menu, false otherwise.
+*/
+bool proofps_dd::GUI::showHideInGameTeamSelectMenu()
 {
     // reason of these complicated conditions is explained in showHideInGameServerAdminMenu()
     if (m_currentMenuInInGameMenu == InGameMenuState::None)
     {
         m_currentMenuInInGameMenu = InGameMenuState::Welcome_TeamSelect_Spectator;
+        return true;
     }
-    else if (m_currentMenuInInGameMenu == InGameMenuState::Welcome_TeamSelect_Spectator)
+
+    if (m_currentMenuInInGameMenu == InGameMenuState::Welcome_TeamSelect_Spectator)
     {
         m_currentMenuInInGameMenu = InGameMenuState::None;
     }
+    return false;
 }
 
 void proofps_dd::GUI::showInGameTeamSelectMenu()
@@ -426,18 +432,24 @@ void proofps_dd::GUI::showInGameBuyMenu()
     m_currentMenuInInGameMenu = InGameMenuState::Buy;
 }
 
-void proofps_dd::GUI::showHideInGameBuyMenu()
+/**
+* @return True if toggle results in showing the menu, false otherwise.
+*/
+bool proofps_dd::GUI::showHideInGameBuyMenu()
 {
     // reason of these complicated conditions is explained in showHideInGameServerAdminMenu()
     if (m_currentMenuInInGameMenu == InGameMenuState::None)
     {
         m_currentMenuInInGameMenu = InGameMenuState::Buy;
+        return true;
     }
-    else if (m_currentMenuInInGameMenu == InGameMenuState::Buy)
+    
+    if (m_currentMenuInInGameMenu == InGameMenuState::Buy)
     {
         m_currentMenuInInGameMenu = InGameMenuState::None;
         cleanInGameBuyMenu();
     }
+    return false;
 }
 
 void proofps_dd::GUI::showMandatoryGameModeConfigMenu()
@@ -460,7 +472,10 @@ void proofps_dd::GUI::showMandatoryGameModeConfigMenuOnlyIfGameModeIsNotYetConfi
     }
 }
 
-void proofps_dd::GUI::showHideInGameServerAdminMenu()
+/**
+* @return True if toggle results in showing the menu, false otherwise.
+*/
+bool proofps_dd::GUI::showHideInGameServerAdminMenu()
 {
     // these complicated conditions are needed because it CAN happen that when this function
     // is invoked from the Server Admin menu, current m_currentMenuInInGameMenu has been already
@@ -471,11 +486,14 @@ void proofps_dd::GUI::showHideInGameServerAdminMenu()
     if (m_currentMenuInInGameMenu == InGameMenuState::None)
     {
         m_currentMenuInInGameMenu = InGameMenuState::ServerAdmin;
+        return true;
     }
-    else if (m_currentMenuInInGameMenu == InGameMenuState::ServerAdmin)
+
+    if (m_currentMenuInInGameMenu == InGameMenuState::ServerAdmin)
     {
         m_currentMenuInInGameMenu = InGameMenuState::None;
     }
+    return false;
 }
 
 void proofps_dd::GUI::resetMenuStates(bool bExitingFromGameSession)

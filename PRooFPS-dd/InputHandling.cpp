@@ -96,9 +96,9 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
 
     const proofps_dd::InputHandling::PlayerAppActionRequest playerAppActionReq =
         clientKeyboardWhenConnectedToServer(gameMode, config, pkt, player, nTickrate, nClUpdateRate, nPhysicsRateMin, wpnHandling);
-    if (playerAppActionReq == proofps_dd::InputHandling::PlayerAppActionRequest::None)
+    if (playerAppActionReq != proofps_dd::InputHandling::PlayerAppActionRequest::Exit)
     {
-        clientMouseWhenConnectedToServer(gameMode, pkt, player, xhair.getObject3D());
+        clientMouseWhenConnectedToServer(gameMode, pkt, player, xhair.getObject3D(), playerAppActionReq);
         clientUpdatePlayerAsPerInputAndSendUserCmdMoveToServer(pkt, player, xhair.getObject3D(), gameMode);
     }
     return playerAppActionReq;
@@ -568,9 +568,14 @@ void proofps_dd::InputHandling::clientKeyboardWhenConnectedToServer_Spectating(
         return;
     }
 
+    if (m_gui.getInGameMenuState() != GUI::InGameMenuState::None)
+    {
+        return;
+    }
+
     if (m_camera.cameraGetSpectatingView() == CameraHandling::SpectatingView::Free)
     {
-        // in future if FPS limit can be disable we probably will want to divide here by fps
+        // in future if FPS limit can be disabled we probably will want to divide here by fps
         if (m_pge.getInput().getKeyboard().isKeyPressed(VK_LEFT) || m_pge.getInput().getKeyboard().isKeyPressed((unsigned char)VkKeyScan('a')))
         {
             m_camera.cameraGetPosToFollowWhenSpectating().SetX(m_camera.cameraGetPosToFollowWhenSpectating().getX() - 0.1f);
@@ -640,6 +645,7 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
         return proofps_dd::InputHandling::PlayerAppActionRequest::Exit;
     }
 
+    bool bInGameMenuJustOpened = false;
     // allow server to operate server admin menu even if game is already in won state or when player is dead.
     if (m_pge.getInput().getKeyboard().isKeyPressedOnce(static_cast<unsigned char>(VkKeyScan(GAME_INPUT_KEY_MENU_SERVERADMIN))))
     {
@@ -649,7 +655,7 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
             if ((m_gui.getInGameMenuState() == GUI::InGameMenuState::None) ||
                 (m_gui.getInGameMenuState() == GUI::InGameMenuState::ServerAdmin))
             {
-                m_gui.showHideInGameServerAdminMenu();
+                bInGameMenuJustOpened = m_gui.showHideInGameServerAdminMenu();
             }
         }
     }
@@ -661,14 +667,18 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
 
     if (gameMode.isGameWon())
     {
-        return proofps_dd::InputHandling::PlayerAppActionRequest::None;
+        return bInGameMenuJustOpened ?
+            proofps_dd::InputHandling::PlayerAppActionRequest::OpenedInGameMenu :
+            proofps_dd::InputHandling::PlayerAppActionRequest::None;
     }
 
     const auto& playerConst = player;
 
     if (!gameMode.isRoundBased() && (playerConst.getHealth() == 0))
     {
-        return proofps_dd::InputHandling::PlayerAppActionRequest::None;
+        return bInGameMenuJustOpened ?
+            proofps_dd::InputHandling::PlayerAppActionRequest::OpenedInGameMenu :
+            proofps_dd::InputHandling::PlayerAppActionRequest::None;
     }
 
     // put this here so dead player i.e. waiting to respawn cannot change team during respawn countdown!
@@ -678,7 +688,7 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
         if ((m_gui.getInGameMenuState() == GUI::InGameMenuState::None) ||
             (m_gui.getInGameMenuState() == GUI::InGameMenuState::Welcome_TeamSelect_Spectator))
         {
-            m_gui.showHideInGameTeamSelectMenu();
+            bInGameMenuJustOpened = m_gui.showHideInGameTeamSelectMenu();
         }
     }
 
@@ -714,12 +724,16 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
     if (playerConst.isInSpectatorMode() || playerConst.isForcedSpectating())
     {
         clientKeyboardWhenConnectedToServer_Spectating(gameMode, playerConst);
-        return proofps_dd::InputHandling::PlayerAppActionRequest::None;
+        return bInGameMenuJustOpened ?
+            proofps_dd::InputHandling::PlayerAppActionRequest::OpenedInGameMenu :
+            proofps_dd::InputHandling::PlayerAppActionRequest::None;
     }
 
     if (!gameMode.isPlayerAllowedForGameplay(player))
     {
-        return proofps_dd::InputHandling::PlayerAppActionRequest::None;
+        return bInGameMenuJustOpened ?
+            proofps_dd::InputHandling::PlayerAppActionRequest::OpenedInGameMenu :
+            proofps_dd::InputHandling::PlayerAppActionRequest::None;
     }
 
     if (m_pge.getInput().getKeyboard().isKeyPressedOnce(static_cast<unsigned char>(VkKeyScan(GAME_INPUT_KEY_MENU_BUY))))
@@ -730,7 +744,7 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
             if ((m_gui.getInGameMenuState() == GUI::InGameMenuState::None) ||
                 (m_gui.getInGameMenuState() == GUI::InGameMenuState::Buy))
             {
-                m_gui.showHideInGameBuyMenu();
+                bInGameMenuJustOpened = m_gui.showHideInGameBuyMenu();
             }
         }
     }
@@ -738,7 +752,19 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
     if (bRequireKeyUpBeforeAcceptingPlayerInput ||
         (m_gui.getInGameMenuState() != GUI::InGameMenuState::None))
     {
-        return proofps_dd::InputHandling::PlayerAppActionRequest::None;
+        if (bInGameMenuJustOpened)
+        {
+            // send a cancel pkt to server that cancels any ongoing continouos operations, otherwise such ops like strafe
+            // can keep executing without the player's ability to cancel it with already open in-game menu.
+            proofps_dd::MsgUserCmdFromClient::setKeybd(pkt, Strafe::NONE, false, false, false, false, false, '\0', false);
+            m_prevStrafe = m_strafe = Strafe::NONE;
+            m_bPrevCrouch = m_bCrouch = false;
+            m_bPrevJump = m_bJump = false;
+        }
+
+        return bInGameMenuJustOpened ?
+            proofps_dd::InputHandling::PlayerAppActionRequest::OpenedInGameMenu :
+            proofps_dd::InputHandling::PlayerAppActionRequest::None;
     }
 
     if (m_pge.getInput().getKeyboard().isKeyPressedOnce((unsigned char)VkKeyScan('t')))
@@ -1051,8 +1077,9 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
     if ((m_prevStrafe != m_strafe) || (m_bPrevCrouch != m_bCrouch) || (m_bPrevJump != m_bJump) || bToggleRunWalk || bRequestReload || (cWeaponSwitch != '\0') || bToggleUseItem)
     {
         // strafe is a continuous operation: once started, server is strafing the player in every tick until client explicitly says so, thus
-        // we need to send Strafe::NONE as well to server if user released the key. Other keyboard operations are non-continuous hence we handle them
-        // as one-time actions.
+        // we need to send Strafe::NONE as well to server if user released the key.
+        // There are some other keyboard operations that are also continuous operations, see MsgUserCmdFromClient members to see which.
+        // Some other operations are non-continuous hence we handle them as one-time actions, e.g. bRequestReload.
         proofps_dd::MsgUserCmdFromClient::setKeybd(pkt, m_strafe, m_bJump, bToggleRunWalk, m_bCrouch, m_bDescent, bRequestReload, cWeaponSwitch, bToggleUseItem);
     }
     m_prevStrafe = m_strafe;
@@ -1201,7 +1228,8 @@ bool proofps_dd::InputHandling::clientMouseWhenConnectedToServer(
     proofps_dd::GameMode& gameMode,
     pge_network::PgePacket& pkt,
     proofps_dd::Player& player,
-    PureObject3D& objXHair)
+    PureObject3D& objXHair,
+    const proofps_dd::InputHandling::PlayerAppActionRequest& playerActionReq)
 {
     // we should always read the wheel data as often as possible, because this way we can avoid
     // the amount of wheel rotation accumulating too much
@@ -1216,13 +1244,22 @@ bool proofps_dd::InputHandling::clientMouseWhenConnectedToServer(
         if (m_pge.getInput().getMouse().isButtonPressed())
         {
             bRequireMouseUpBeforeAcceptingPlayerInput = true; // sticky until all mouse buttons are released
-            return false;
         }
-        bRequireMouseUpBeforeAcceptingPlayerInput = false;
+        else
+        {
+            bRequireMouseUpBeforeAcceptingPlayerInput = false;
+        }
     }
     if (bRequireMouseUpBeforeAcceptingPlayerInput ||
         (m_gui.getInGameMenuState() != GUI::InGameMenuState::None))
     {
+        if (playerActionReq == proofps_dd::InputHandling::PlayerAppActionRequest::OpenedInGameMenu)
+        {
+            // keyboard handler initiated sending a cancel pkt to server that cancels any ongoing continouos operations, otherwise such ops like strafe
+            // can keep executing without the player's ability to cancel it with already open in-game menu.
+            proofps_dd::MsgUserCmdFromClient::setMouse(pkt, false);
+            m_bAttack = m_bPrevAttack = false;
+        }
         return false;
     }
 

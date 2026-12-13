@@ -129,13 +129,13 @@ namespace proofps_dd
 
         const InGameMenuState& getInGameMenuState() const;
         static void hideInGameMenu();
-        static void showHideInGameTeamSelectMenu();
+        static bool showHideInGameTeamSelectMenu();
         static void showInGameTeamSelectMenu();
         static void showInGameBuyMenu();
-        static void showHideInGameBuyMenu();
+        static bool showHideInGameBuyMenu();
         static void showMandatoryGameModeConfigMenu();
         static void showMandatoryGameModeConfigMenuOnlyIfGameModeIsNotYetConfiguredForCurrentPlayer();
-        static void showHideInGameServerAdminMenu();
+        static bool showHideInGameServerAdminMenu();
 
         /**
         * Primarily for main menu control, but shall reset any other menu as well.
