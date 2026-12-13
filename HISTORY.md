@@ -1,12 +1,24 @@
 # PRooFPS-dd Version History
-## Latest: v0.7.2 Private Beta (TODO, 2026)
+## Latest: v0.7.2 Private Beta (Dec 18, 2026)
 A compressed build for Windows is available for TODO.
 
 This version brings the following **NEW FEATURES**:
+ - **Gameplay: Finance:** a new feature in Team Round Game mode enabling players to **collect money and buy their gear** instead of picking up from the map.
+   Players start with a configurable amount of initial money.
+   They can **earn money by killing enemies and winning rounds**.  
+   The **loser team also earns some compensation** to help keep up with the winning team.
+   Consecutively losing rounds increase the amount of such compensation.  
+   Team-killing (killing team mate) results in immediate money penalty.
+   Players can buy their gear using the **'B' key to open the Buy menu**.  
+   **Market Open Duration:** the market opens at the beginning of each round and closes after a configured amount of time.  
+   The Buy menu is not available when the market closes. Configuring 0 results in the market staying always open.  
+   **Pickupable Items Present:** when Finance is enabled, the game does not load the pickupable items by default, but if needed for any reason, can be still enabled in Server configuration.
+ - **Map Editor:** a fan made a **[web-based map editor](https://gitlab.com/bodnartibi/proofps-dd-map-editor)**. Can be opened also from the main menu.
 
-This version brings the following **CHANGES AND ENHANCEMENTS**:
+This version brings the following **CHANGES AND ENHANCEMENTS**: N/A
 
 This version brings the following **BUG FIXES**:
+ - **Gameplay:** active player movement actions and shooting are stopped upon opening an in-game menu, instead of being stuck.
 
 **LIMITATIONS Still in Effect:**
  - **Gameplay:** Shotgun does not contribute to player aim accuracy stats.
