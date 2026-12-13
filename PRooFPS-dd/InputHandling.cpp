@@ -744,7 +744,7 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
             if ((m_gui.getInGameMenuState() == GUI::InGameMenuState::None) ||
                 (m_gui.getInGameMenuState() == GUI::InGameMenuState::Buy))
             {
-                bInGameMenuJustOpened = m_gui.showHideInGameBuyMenu();
+                bInGameMenuJustOpened = m_gui.showAndLoopBuyMenuPages();
             }
         }
     }

@@ -427,11 +427,6 @@ void proofps_dd::GUI::showInGameTeamSelectMenu()
     m_currentMenuInInGameMenu = InGameMenuState::Welcome_TeamSelect_Spectator;
 }
 
-void proofps_dd::GUI::showInGameBuyMenu()
-{
-    m_currentMenuInInGameMenu = InGameMenuState::Buy;
-}
-
 /**
 * @return True if toggle results in showing the menu, false otherwise.
 */
@@ -441,14 +436,38 @@ bool proofps_dd::GUI::showHideInGameBuyMenu()
     if (m_currentMenuInInGameMenu == InGameMenuState::None)
     {
         m_currentMenuInInGameMenu = InGameMenuState::Buy;
+        m_buyMenuPageCurrent = BuyMenuPage::Buy;
         return true;
     }
     
     if (m_currentMenuInInGameMenu == InGameMenuState::Buy)
     {
         m_currentMenuInInGameMenu = InGameMenuState::None;
-        cleanInGameBuyMenu();
+        m_buyMenuPageCurrent = BuyMenuPage::None;
+        cleanInGameBuyMenu(); // must-have to avoid stale ptrs after map change or disconnect-reconnect
     }
+    return false;
+}
+
+/**
+* @return True if toggle results in showing the menu, false otherwise.
+*         False means the menu was already shown, so we either moved to next page or closed the menu.
+*/
+bool proofps_dd::GUI::showAndLoopBuyMenuPages()
+{
+    if (m_currentMenuInInGameMenu == InGameMenuState::None)
+    {
+        return showHideInGameBuyMenu();
+    }
+
+    // obviously I'm assuming BuyMenuPage is contiguous
+    m_buyMenuPageCurrent = static_cast<BuyMenuPage>(static_cast<int>(m_buyMenuPageCurrent) + 1);
+
+    if (m_buyMenuPageCurrent == BuyMenuPage::COUNT)
+    {
+        return showHideInGameBuyMenu();
+    }
+
     return false;
 }
 
@@ -499,6 +518,8 @@ bool proofps_dd::GUI::showHideInGameServerAdminMenu()
 void proofps_dd::GUI::resetMenuStates(bool bExitingFromGameSession)
 {
     m_currentMenuInInGameMenu = InGameMenuState::None;
+    m_buyMenuPageCurrent = BuyMenuPage::None;
+    m_gameInfoPageCurrent = GameInfoPage::None;
 
     if (bExitingFromGameSession)
     {
@@ -769,6 +790,7 @@ proofps_dd::GUI::InGameMenuState proofps_dd::GUI::m_currentMenuInInGameMenu = pr
 std::vector<proofps_dd::GUI::BuyMenuEntry> proofps_dd::GUI::m_vecBuyMenuEntries{};
 const Weapon* proofps_dd::GUI::m_wpnShowDetail = nullptr;
 proofps_dd::MapItemType proofps_dd::GUI::m_mapItemTypeShowDetail = proofps_dd::MapItemType::ITEM_HEALTH;
+proofps_dd::GUI::BuyMenuPage proofps_dd::GUI::m_buyMenuPageCurrent = proofps_dd::GUI::BuyMenuPage::None;
 
 proofps_dd::XHair* proofps_dd::GUI::m_pXHair = nullptr;
 proofps_dd::Minimap* proofps_dd::GUI::m_pMinimap = nullptr;
@@ -3041,6 +3063,17 @@ static ImGuiKey_ char2ImGuiKey(const char& c)
     }
 }
 
+/**
+* Builds Buy menu entries (buttons) into m_vecBuyMenuEntries.
+* Consecutive calls after a successful call will skip the build and return the previously returned positive value.
+* To force a rebuild, clear m_vecBuyMenuEntries then call this function again.
+* 
+* @param itCurrentPlayer Might be invalid if for any reason the current player is not in m_pMapPlayers.
+*                        For example, when we have just connected to the server and it not yet sent all player bringup messages to us.
+* 
+* @return A positive value telling the maximum width in pixels required for button labels in the Buy menu.
+*         0.f if no data available to build the Buy menu entries.
+*/
 float proofps_dd::GUI::buildBuyMenuEntries(
     const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer)
 {
@@ -3418,6 +3451,7 @@ bool proofps_dd::GUI::processSelectedBuyMenuItemType(
 void proofps_dd::GUI::drawInGameBuyMenu(
     const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer)
 {
+    assert(m_buyMenuPageCurrent == proofps_dd::GUI::BuyMenuPage::Buy);
     assert(m_pPge);
 
     m_pPge->getPure().getWindow().SetCursorVisible(true);
@@ -3556,6 +3590,130 @@ void proofps_dd::GUI::cleanInGameBuyMenu()
     m_wpnShowDetail = nullptr;
 }
 
+void proofps_dd::GUI::drawInGameFinancialServicesMenu(
+    const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer)
+{
+    assert(m_buyMenuPageCurrent == proofps_dd::GUI::BuyMenuPage::Services);
+
+    assert(m_pPge);
+
+    m_pPge->getPure().getWindow().SetCursorVisible(true);
+
+    constexpr char* const szWindowTitleTemplate = "Financial Services | Current Balance: $ ########";
+
+    constexpr float fWindowWidthDesired = 500.f;
+    // would be good to have this value saved in the class, but for now I'm just copy-pasting it from GUI::initialize():
+    const float fWindowWidthMinPixels = ImGui::CalcTextSize(szWindowTitleTemplate).x + 2 * ImGui::GetStyle().WindowPadding.x;
+
+    assert(m_pMapPlayers);
+    const bool bHaveData = (itCurrentPlayer != m_pMapPlayers->end());
+
+    //const float fButtonWidthMinPixels = fWpnNameMaxLength + 2 * ImGui::GetStyle().FramePadding.x;
+    const float fButtonHeightMinPixels = m_fFontSizePxHudGeneralScaled + 2 * ImGui::GetStyle().FramePadding.y;
+    const float fBtnWidth = /*fButtonWidthMinPixels*/ 100 + 30.f;
+    const float fBtnHeight = fButtonHeightMinPixels + 10.f;
+
+    const float fWindowWidth = std::max(fWindowWidthDesired * m_fScalingFactor, fWindowWidthMinPixels);
+
+    constexpr int nTextRows = 4; /* 2 x (window title on top + notice text at bottom) */
+    const int nButtonRows = 3;
+    const float fContentHeight =
+        m_fFontSizePxHudGeneralScaled * nTextRows +
+        nButtonRows * fBtnHeight +
+        (nTextRows + nButtonRows - 1) * ImGui::GetStyle().ItemSpacing.y;
+    const float fWindowHeight = fContentHeight + 2 * ImGui::GetStyle().WindowPadding.y;
+
+    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(fWindowWidth, fWindowHeight), ImGuiCond_Appearing);
+
+    // for now we decide in-game menu transparency based on minimap transparency setting
+    const float fPopupBgAlpha =
+        m_pPge->getConfigProfiles().getVars()[Minimap::szCvarGuiMinimapTransparent].getAsBool() ? 0.8f : 1.f;
+    ImGuiStyle& style = ImGui::GetStyle();
+    const auto prevPopupBgColor = style.Colors[ImGuiCol_PopupBg];
+    style.Colors[ImGuiCol_PopupBg] = ImVec4(prevPopupBgColor.x, prevPopupBgColor.y, prevPopupBgColor.z, fPopupBgAlpha);
+
+    // we always open the popup here, that is why we are in this function afterall!
+    // We would not need this if we were using the regular BeginWindow() stuff, but we want to use this popup/modal window functionality of
+    // Dear ImGui so GUI input is restricted to this window, and auto-dim of background is also applied which is nice!
+    // Also, OpenPopup() / EndPopup() / CloseCurrentPopup() are explicitly invoked so Dear ImGui can maintain its internal window hierarchy properly.
+    constexpr char* const szWindowMenuName = "##WndInGameFinSvcsMenu";
+    if (!ImGui::IsPopupOpen(szWindowMenuName))
+    {
+        ImGui::OpenPopup(szWindowMenuName);
+    }
+
+    if (ImGui::BeginPopupModal(szWindowMenuName, NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings))
+    {
+        const float fBeginPosX = ImGui::GetCursorPosX();
+
+        if (!bHaveData)
+        {
+            drawText(fBeginPosX, ImGui::GetCursorPosY(), "Financial Services");
+            drawText(
+                fBeginPosX,
+                ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled,
+                "Waiting for data ...");
+
+            ImGui::EndPopup();
+            style.Colors[ImGuiCol_PopupBg] = prevPopupBgColor;
+            return; // returning is allowed because EndPopup() is called and colors got reset.
+            // return here so we don't need indendation for the false branch.
+        }
+
+        static std::stringstream ssTemp;
+        ssTemp.str("");
+        ssTemp << "Financial Services | Current Balance: $ " << PFL::makePrintFloatShort(itCurrentPlayer->second.getFiatMoney(), 2);
+        drawText(fBeginPosX, ImGui::GetCursorPosY(), ssTemp.str());
+        const float fBeginPosY = ImGui::GetCursorPosY();
+
+        ImGui::SetCursorPos(ImVec2(fBeginPosX, ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled));
+
+        assert(bHaveData);
+        assert(itCurrentPlayer != m_pMapPlayers->end());
+
+        //bool bCloseThisPopup = false;
+
+        static const std::string sNotice =
+            std::string("Key '") + GAME_INPUT_KEY_MENU_BUY + "' toggles this window.";
+        drawText(
+            fBeginPosX,
+            ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled,
+            sNotice);
+
+        //if (bCloseThisPopup)
+        //{
+        //    ImGui::CloseCurrentPopup();
+        //    showHideInGameBuyMenu();  // since it is true now, will flip it to false
+        //    // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
+        //}
+
+        ImGui::EndPopup();
+    } // BeginPopupModal()
+
+    style.Colors[ImGuiCol_PopupBg] = prevPopupBgColor;
+} // drawInGameFinancialServicesMenu()
+
+void proofps_dd::GUI::drawBuyMenuPages(
+    const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer)
+{
+    switch (m_buyMenuPageCurrent)
+    {
+    case proofps_dd::GUI::BuyMenuPage::Buy:
+        drawInGameBuyMenu(itCurrentPlayer);
+        break;
+    case proofps_dd::GUI::BuyMenuPage::Services:
+        drawInGameFinancialServicesMenu(itCurrentPlayer);
+        break;
+    case proofps_dd::GUI::BuyMenuPage::None:
+        // fall-through
+    case proofps_dd::GUI::BuyMenuPage::COUNT:
+        // fall-through
+    default:
+        break;
+    }
+} // drawBuyMenuPages()
+
 /**
 * @param itCurrentPlayer Might be invalid if for any reason the current player is not in m_pMapPlayers.
 *                        For example, when we have just connected to the server and it not yet sent all player bringup messages to us.
@@ -3579,7 +3737,7 @@ void proofps_dd::GUI::drawInGameMenu(
         break;
     case InGameMenuState::Buy:
         ImGui::PushFont(m_pImFontHudGeneralScaled);
-        drawInGameBuyMenu(itCurrentPlayer);
+        drawBuyMenuPages(itCurrentPlayer);
         ImGui::PopFont();
         break;
     default:

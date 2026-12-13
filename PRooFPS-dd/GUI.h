@@ -75,6 +75,14 @@ namespace proofps_dd
             COUNT
         };
 
+        enum class BuyMenuPage
+        {
+            None,
+            Buy,
+            Services,
+            COUNT
+        };
+
         struct BuyMenuEntry
         {
             std::string m_sLabel;
@@ -131,8 +139,8 @@ namespace proofps_dd
         static void hideInGameMenu();
         static bool showHideInGameTeamSelectMenu();
         static void showInGameTeamSelectMenu();
-        static void showInGameBuyMenu();
         static bool showHideInGameBuyMenu();
+        static bool showAndLoopBuyMenuPages();
         static void showMandatoryGameModeConfigMenu();
         static void showMandatoryGameModeConfigMenuOnlyIfGameModeIsNotYetConfiguredForCurrentPlayer();
         static bool showHideInGameServerAdminMenu();
@@ -220,6 +228,7 @@ namespace proofps_dd
         static std::vector<BuyMenuEntry> m_vecBuyMenuEntries;
         static const Weapon* m_wpnShowDetail;
         static MapItemType m_mapItemTypeShowDetail;
+        static BuyMenuPage m_buyMenuPageCurrent;
 
         /* Misc */
 
@@ -420,6 +429,10 @@ namespace proofps_dd
         static void drawInGameBuyMenu(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
         static void cleanInGameBuyMenu();
+        static void drawInGameFinancialServicesMenu(
+            const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
+        static void drawBuyMenuPages(
+            const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
         static void drawInGameMenu(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
 
