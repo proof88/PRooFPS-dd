@@ -693,8 +693,24 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
         }
     }
 
-    // keep conditions here in sync with layerHandling::handlePlayerBuyWpnReq() related to when Buy menu can be used!
+    // active in-game menu cancels any player control, and
+    // in-game menu input is ignored here after in-game menu is closed.
+    // Keep this here before returning for any reason.
+    static bool bRequireKeyUpBeforeAcceptingPlayerInput = false;
+    if (bRequireKeyUpBeforeAcceptingPlayerInput ||
+        (m_gui.getInGameMenuState() != GUI::InGameMenuState::None))
+    {
+        if (m_pge.getInput().getKeyboard().isKeyPressed())
+        {
+            bRequireKeyUpBeforeAcceptingPlayerInput = true; // sticky until all keys are released
+        }
+        else
+        {
+            bRequireKeyUpBeforeAcceptingPlayerInput = false;
+        }
+    }
 
+    // keep conditions here in sync with layerHandling::handlePlayerBuyWpnReq() related to when Buy menu can be used!
     if (playerConst.isInSpectatorMode() || playerConst.isForcedSpectating())
     {
         clientKeyboardWhenConnectedToServer_Spectating(gameMode, playerConst);
@@ -706,7 +722,6 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
         return proofps_dd::InputHandling::PlayerAppActionRequest::None;
     }
 
-    // put this here so dead player i.e. waiting to respawn cannot change team during respawn countdown!
     if (m_pge.getInput().getKeyboard().isKeyPressedOnce(static_cast<unsigned char>(VkKeyScan(GAME_INPUT_KEY_MENU_BUY))))
     {
         if (gameMode.isMarketOpen(config.isFinanceEnabled(), config.getMarketOpenDurationSecs()))
@@ -720,19 +735,6 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
         }
     }
 
-    // active in-game menu cancels any player control, and
-    // in-game menu input is ignored here after in-game menu is closed
-    static bool bRequireKeyUpBeforeAcceptingPlayerInput = false;
-    if (bRequireKeyUpBeforeAcceptingPlayerInput ||
-        (m_gui.getInGameMenuState() != GUI::InGameMenuState::None))
-    {
-        if (m_pge.getInput().getKeyboard().isKeyPressed())
-        {
-            bRequireKeyUpBeforeAcceptingPlayerInput = true; // sticky until all keys are released
-            return proofps_dd::InputHandling::PlayerAppActionRequest::None;
-        }
-        bRequireKeyUpBeforeAcceptingPlayerInput = false;
-    }
     if (bRequireKeyUpBeforeAcceptingPlayerInput ||
         (m_gui.getInGameMenuState() != GUI::InGameMenuState::None))
     {
