@@ -13,7 +13,7 @@ This version brings the following **NEW FEATURES**:
    **Market Open Duration:** the market opens at the beginning of each round and closes after a configured amount of time.  
    The Buy menu is not available when the market closes. Configuring 0 results in the market staying always open.  
    **Pickupable Items Present:** when Finance is enabled, the game does not load the pickupable items by default, but if needed for any reason, can be still enabled in Server configuration.
- - **Map Editor:** a fan made a **web-based map editor** [link](https://gitlab.com/bodnartibi/proofps-dd-map-editor). Can be opened also from the main menu.
+ - **Map Editor:** a fan made a **web-based map editor** ([link](https://gitlab.com/bodnartibi/proofps-dd-map-editor)). Can be opened also from the main menu.
 
 This version brings the following **CHANGES AND ENHANCEMENTS**: N/A
 
