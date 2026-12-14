@@ -401,6 +401,7 @@ const proofps_dd::GUI::InGameMenuState& proofps_dd::GUI::getInGameMenuState() co
 void proofps_dd::GUI::hideInGameMenu()
 {
     m_currentMenuInInGameMenu = InGameMenuState::None;
+    cleanInGameBuyMenu();
 }
 
 /**

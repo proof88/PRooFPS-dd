@@ -404,6 +404,7 @@ void proofps_dd::PRooFPSddPGE::onGameRunning()
             {
                 if (connect())
                 {
+                    m_gui.hideInGameMenu(); // clear up potentially stale stuff wrt Buy menu, etc.
                     m_gui.getXHair()->showInCenter();
                     //m_gui.getMinimap()->show();
                     resetSendClientUpdatesCounter(m_config);
@@ -762,6 +763,7 @@ void proofps_dd::PRooFPSddPGE::disconnect(bool bExitFromGameSession, const std::
     // we should hide all the players because actual deleting them will happen later once
     // game is processing each player disconnect, however they should not be visible from now as they would be visible
     // during map loading.
+    m_gui.hideInGameMenu();
     m_gui.hideGameObjectives();
     m_gui.getDeathKillEvents()->clear();
     m_gui.getItemPickupEvents()->clear();
