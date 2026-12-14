@@ -82,6 +82,11 @@
  - In general: player's fiat money can go negative without negative limit.
    There is no positive limit either.
 
+ - With a client connected to the server, open Buy menu on client-side, then test the client
+   does not crash when:
+   - map change instructed by the server instance, then open Buy menu again on client side,
+   - disconnect then reconnect from/to the server, then open Buy menu again on client side.
+
  - Combat-specific checks:
    - if a player kills an enemy, shall receive sv_rgm_reward_enemy_kill CVAR amount of fiat money.
    - if a player kills a team mate, shall receive sv_rgm_penalty_team_kill CVAR amount of penalty
