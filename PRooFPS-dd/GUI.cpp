@@ -140,6 +140,22 @@ static void browseToUrl(const char* url, bool bAskForConfirmation)
 // ############################### PUBLIC ################################
 
 
+/**
+* @return The Buy menu's submenu that is used by the user to send this packet.
+*         Only by knowing the submenu, we can know exactly which functionality (MsgUserInGameMenuCmd::getBuyMenuSelectedItem())
+*         is requested by the user.
+*/
+proofps_dd::GUI::BuyMenuPage proofps_dd::GUI::getBuyMenuSubMenu(const pge_network::PgePacket& pkt)
+{
+    // TODO: later we should offset pMsgApp because other messages might be already inside this pkt!
+    const proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<const proofps_dd::MsgUserInGameMenuCmd>(pkt);
+
+    assert((msgUserInGameMenuCmd.m_iInGameSubMenu > static_cast<int>(BuyMenuPage::None)) &&
+        msgUserInGameMenuCmd.m_iInGameSubMenu < static_cast<int>(BuyMenuPage::COUNT)); // crash in debug: submenu shall be properly set already!
+
+    return static_cast<GUI::BuyMenuPage>(msgUserInGameMenuCmd.m_iInGameSubMenu);
+}
+
 proofps_dd::GUI& proofps_dd::GUI::getGuiInstance(
     PGE& pge,
     proofps_dd::CameraHandling& camera,
@@ -3129,6 +3145,27 @@ float proofps_dd::GUI::buildBuyMenuEntries(
     }
 
     return fLabelMaxLength;
+} // buildBuyMenuEntries()
+
+bool proofps_dd::GUI::initBuyMenuPkt(pge_network::PgePacket& pkt, const BuyMenuPage& eInGameSubMenu)
+{
+    if ((eInGameSubMenu == BuyMenuPage::None) || (eInGameSubMenu == BuyMenuPage::COUNT))
+    {
+        assert(false); // crash in debug
+        return false;
+    }
+
+    if (!proofps_dd::MsgUserInGameMenuCmd::initPkt(pkt, static_cast<int>(InGameMenuState::Buy)))
+    {
+        getConsole().EOLn("GUI::%s(): initPkt() failed!", __func__);
+        assert(false); // crash in debug
+        return false;
+    }
+
+    proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<proofps_dd::MsgUserInGameMenuCmd>(pkt);
+    msgUserInGameMenuCmd.m_iInGameSubMenu = static_cast<int>(eInGameSubMenu);
+
+    return true;
 }
 
 static float getWpnCostToFire(const Weapon& wpn)
@@ -3391,7 +3428,7 @@ static int getSelectedBuyMenuItemType(
 /**
 * @return True if Buy menu shall be closed, false otherwise.
 */
-bool proofps_dd::GUI::processSelectedBuyMenuItemType(
+bool proofps_dd::GUI::processBuyMenuBuyPageSelectedItemType(
     const int& eBuyingItemType, const proofps_dd::Player& player)
 {
     if (eBuyingItemType < 0)
@@ -3400,7 +3437,6 @@ bool proofps_dd::GUI::processSelectedBuyMenuItemType(
         return false;
     }
 
-        
     if (MapItem::getCharByMapItemType(static_cast<MapItemType>(eBuyingItemType)) == '\0')
     {
         getConsole().EOLn("GUI::%s(): getCharByMapItemType() FAILED for item: %d!", __func__, eBuyingItemType);
@@ -3430,7 +3466,7 @@ bool proofps_dd::GUI::processSelectedBuyMenuItemType(
     }
 
     pge_network::PgePacket pktUserInGameMenuCmd;
-    if (!proofps_dd::MsgUserInGameMenuCmd::initPkt(pktUserInGameMenuCmd, static_cast<int>(InGameMenuState::Buy)))
+    if (!initBuyMenuPkt(pktUserInGameMenuCmd, BuyMenuPage::Buy))
     {
         getConsole().EOLn("GUI::%s(): initPkt() FAILED at line %d!", __func__, __LINE__);
         assert(false);
@@ -3443,13 +3479,13 @@ bool proofps_dd::GUI::processSelectedBuyMenuItemType(
     m_pPge->getNetwork().getServerClientInstance()->send(pktUserInGameMenuCmd);
 
     return true;
-} // processSelectedBuyMenuItemType()
+} // processBuyMenuBuyPageSelectedItemType()
 
 /**
 * @param itCurrentPlayer Might be invalid if for any reason the current player is not in m_pMapPlayers.
 *                        For example, when we have just connected to the server and it not yet sent all player bringup messages to us.
 */
-void proofps_dd::GUI::drawInGameBuyMenu(
+void proofps_dd::GUI::drawInGameBuyMenuBuyPage(
     const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer)
 {
     assert(m_buyMenuPageCurrent == proofps_dd::GUI::BuyMenuPage::Buy);
@@ -3548,7 +3584,7 @@ void proofps_dd::GUI::drawInGameBuyMenu(
             fBtnWidth,
             fBtnHeight);
 
-        const bool bCloseThisPopup = processSelectedBuyMenuItemType(eBuyingItemType, itCurrentPlayer->second);
+        const bool bCloseThisPopup = processBuyMenuBuyPageSelectedItemType(eBuyingItemType, itCurrentPlayer->second);
 
         static const std::string sNotice =
             std::string("Key '") + GAME_INPUT_KEY_MENU_BUY + "' toggles this window.";
@@ -3583,7 +3619,7 @@ void proofps_dd::GUI::drawInGameBuyMenu(
     } // BeginPopupModal()
 
     style.Colors[ImGuiCol_PopupBg] = prevPopupBgColor;
-} // drawInGameBuyMenu()
+} // drawInGameBuyMenuBuyPage()
 
 void proofps_dd::GUI::cleanInGameBuyMenu()
 {
@@ -3591,7 +3627,94 @@ void proofps_dd::GUI::cleanInGameBuyMenu()
     m_wpnShowDetail = nullptr;
 }
 
-void proofps_dd::GUI::drawInGameFinancialServicesMenu(
+/**
+* @return The selected action, which can be None if the user did not select anything.
+*/
+proofps_dd::GUI::BuyMenuServiceAction proofps_dd::GUI::getBuyMenuServicesPageSelectedAction(
+    const float& fBeginPosX, const float& fBtnWidth, const float& fBtnHeight)
+{
+    BuyMenuServiceAction eServiceAction = BuyMenuServiceAction::None;
+
+    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Send Money");
+
+    // TODO: Amount input box + combobox with players list (team mate only) + a button that sends
+
+    // In case of buttons, remove size argument (ImVec2) to auto-resize.
+    if (ImGui::Button("Send", ImVec2(fBtnWidth, fBtnHeight)))
+    {
+        eServiceAction = BuyMenuServiceAction::SendMoney;
+    }
+
+    ImGui::Separator();
+
+    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Put Bounty");
+
+    // TODO: Amount input box + combobox with players list (enemies only) + a button that sends
+
+    // In case of buttons, remove size argument (ImVec2) to auto-resize.
+    if (ImGui::Button("Put", ImVec2(fBtnWidth, fBtnHeight)))
+    {
+        eServiceAction = BuyMenuServiceAction::PutBounty;
+    }
+
+    ImGui::Separator();
+
+    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Buy Frag");
+
+    // TODO a label telling the price + button that sends
+
+    // In case of buttons, remove size argument (ImVec2) to auto-resize.
+    if (ImGui::Button("Purchase 1 Frag", ImVec2(fBtnWidth, fBtnHeight)))
+    {
+        eServiceAction = BuyMenuServiceAction::BuyFrag;
+    }
+
+    return eServiceAction;
+}
+
+/**
+* @return True if Buy menu shall be closed, false otherwise.
+*/
+bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
+    const BuyMenuServiceAction& eSelectedAction, proofps_dd::Player& currentPlayer)
+{
+    if (eSelectedAction == BuyMenuServiceAction::None)
+    {
+        // silent ignore
+        return false;
+    }
+    assert(eSelectedAction != BuyMenuServiceAction::COUNT);
+
+    assert(m_pConfig);
+    const int nPrice = 0; // TODO: select price from config
+    if ((currentPlayer.getFiatMoney() < nPrice) || (nPrice < 0))
+    {
+        assert(m_pPge);
+        assert(m_pSounds);
+        m_pPge->getAudio().playSound(m_pSounds->m_sndBuyMenuItemUnavailable);
+        getConsole().EOLn(
+            "GUI::%s(): insufficient funds for action: %d, or invalid price: %d!",
+            __func__, static_cast<int>(eSelectedAction), nPrice);
+        return false;
+    }
+
+    pge_network::PgePacket pktUserInGameMenuCmd;
+    if (!initBuyMenuPkt(pktUserInGameMenuCmd, BuyMenuPage::Services))
+    {
+        getConsole().EOLn("GUI::%s(): initPkt() FAILED at line %d!", __func__, __LINE__);
+        assert(false);
+        return false;
+    }
+
+    proofps_dd::MsgUserInGameMenuCmd::setBuyMenuSelectedItem(pktUserInGameMenuCmd, static_cast<int>(eSelectedAction));
+    // Instead of using sendToServer() of getClient() or inject() of getServer() instances, we use the send() of
+    // their common interface which always points to the initialized instance, which is either client or server.
+    m_pPge->getNetwork().getServerClientInstance()->send(pktUserInGameMenuCmd);
+
+    return true;
+}
+
+void proofps_dd::GUI::drawInGameBuyMenuFinancialServicesPage(
     const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer)
 {
     assert(m_buyMenuPageCurrent == proofps_dd::GUI::BuyMenuPage::Services);
@@ -3662,18 +3785,24 @@ void proofps_dd::GUI::drawInGameFinancialServicesMenu(
             // return here so we don't need indendation for the false branch.
         }
 
-        static std::stringstream ssTemp;
-        ssTemp.str("");
-        ssTemp << "Financial Services | Current Balance: $ " << PFL::makePrintFloatShort(itCurrentPlayer->second.getFiatMoney(), 2);
-        drawText(fBeginPosX, ImGui::GetCursorPosY(), ssTemp.str());
-        const float fBeginPosY = ImGui::GetCursorPosY();
-
-        ImGui::SetCursorPos(ImVec2(fBeginPosX, ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled));
-
         assert(bHaveData);
         assert(itCurrentPlayer != m_pMapPlayers->end());
 
-        //bool bCloseThisPopup = false;
+        Player& currentPlayer = itCurrentPlayer->second;
+
+        static std::stringstream ssTemp;
+        ssTemp.str("");
+        ssTemp << "Financial Services | Current Balance: $ " << PFL::makePrintFloatShort(currentPlayer.getFiatMoney(), 2);
+        drawText(fBeginPosX, ImGui::GetCursorPosY(), ssTemp.str());
+
+        ImGui::SetCursorPos(ImVec2(fBeginPosX, ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled));
+        
+        const BuyMenuServiceAction eSelectedAction = getBuyMenuServicesPageSelectedAction(
+            fBeginPosX,
+            fBtnWidth,
+            fBtnHeight);
+
+        const bool bCloseThisPopup = processBuyMenuServicesPageSelectedAction(eSelectedAction, currentPlayer);
 
         static const std::string sNotice =
             std::string("Key '") + GAME_INPUT_KEY_MENU_BUY + "' toggles this window.";
@@ -3682,18 +3811,18 @@ void proofps_dd::GUI::drawInGameFinancialServicesMenu(
             ImGui::GetCursorPosY() + m_fFontSizePxHudGeneralScaled,
             sNotice);
 
-        //if (bCloseThisPopup)
-        //{
-        //    ImGui::CloseCurrentPopup();
-        //    showHideInGameBuyMenu();  // since it is true now, will flip it to false
-        //    // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
-        //}
+        if (bCloseThisPopup)
+        {
+            ImGui::CloseCurrentPopup();
+            showHideInGameBuyMenu();  // since it is true now, will flip it to false
+            // remember: do not return, let the entire function finish as planned with EndPopup() and prev color reset stuff!
+        }
 
         ImGui::EndPopup();
     } // BeginPopupModal()
 
     style.Colors[ImGuiCol_PopupBg] = prevPopupBgColor;
-} // drawInGameFinancialServicesMenu()
+} // drawInGameBuyMenuFinancialServicesPage()
 
 void proofps_dd::GUI::drawBuyMenuPages(
     const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer)
@@ -3701,10 +3830,10 @@ void proofps_dd::GUI::drawBuyMenuPages(
     switch (m_buyMenuPageCurrent)
     {
     case proofps_dd::GUI::BuyMenuPage::Buy:
-        drawInGameBuyMenu(itCurrentPlayer);
+        drawInGameBuyMenuBuyPage(itCurrentPlayer);
         break;
     case proofps_dd::GUI::BuyMenuPage::Services:
-        drawInGameFinancialServicesMenu(itCurrentPlayer);
+        drawInGameBuyMenuFinancialServicesPage(itCurrentPlayer);
         break;
     case proofps_dd::GUI::BuyMenuPage::None:
         // fall-through

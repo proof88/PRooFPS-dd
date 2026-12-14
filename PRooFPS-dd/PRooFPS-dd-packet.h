@@ -1192,6 +1192,9 @@ namespace proofps_dd
 
             proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = reinterpret_cast<proofps_dd::MsgUserInGameMenuCmd&>(*pMsgAppData);
             msgUserInGameMenuCmd.m_iInGameMenu = iInGameMenu;
+            // msgUserInGameMenuCmd.m_iInGameSubMenu stays zero because it is optional, however
+            // module-specific functions can define their own initPkt() that fills that if required,
+            // see GUI::initBuyMenuPkt() as example!
             msgUserInGameMenuCmd.m_optData1 = optData1;
             msgUserInGameMenuCmd.m_optData2 = optData2;
             msgUserInGameMenuCmd.m_optData3 = optData3;
@@ -1227,25 +1230,38 @@ namespace proofps_dd
             msgUserInGameMenuCmd.m_optData2 = static_cast<bool>(true);
         }
 
+        /**
+        * @return The primary selected functionality in Buy menu's Buy page or Services page, etc.
+        *         Thus you need to be aware of which Buy Menu page (m_iInGameSubMenu) it is originating from.
+        */
         static int getBuyMenuSelectedItem(const pge_network::PgePacket& pkt)
         {
             // TODO: later we should offset pMsgApp because other messages might be already inside this pkt!
             const proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<const proofps_dd::MsgUserInGameMenuCmd>(pkt);
+            assert(msgUserInGameMenuCmd.m_iInGameSubMenu != 0); // crash in debug: submenu shall be properly set already!
             return msgUserInGameMenuCmd.m_optData1.m_nValue;
         }
 
+        /**
+        * Initialize the pkt using GUI::initBuyMenuPkt() before using this function!
+        * 
+        * @param iSelectedBuyMenuItem The primary selected functionality in Buy menu's Buy page or Services page, etc.
+        *                             The receiver also needs to be aware of which Buy Menu page (m_iInGameSubMenu) it is originating from.
+        */
         static void setBuyMenuSelectedItem(pge_network::PgePacket& pkt, const int& iSelectedBuyMenuItem)
         {
             // TODO: later we should offset pMsgApp because other messages might be already inside this pkt!
             proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<proofps_dd::MsgUserInGameMenuCmd>(pkt);
+            assert(msgUserInGameMenuCmd.m_iInGameSubMenu != 0); // crash in debug: set submenu first!
             msgUserInGameMenuCmd.m_optData1 = iSelectedBuyMenuItem;
         }
 
         // idea is similar to as how MsgPlayerEventFromServer works
-        int m_iInGameMenu; // see GUI::InGameMenuState
+        int m_iInGameMenu;    // mandatory, see GUI::InGameMenuState
+        int m_iInGameSubMenu; // optional for some in-game menus but mandatory for some others, see GUI::BuyMenuPage, etc.
 
-        // meaning of these members is determined by m_iInGameMenu
-        MsgPlayerEventFromServer::UOptionalData m_optData1; // TeamSelect: team id
+        // meaning of these members is determined by m_iInGameMenu and optionally m_iInGameSubMenu
+        MsgPlayerEventFromServer::UOptionalData m_optData1; // TeamSelect: team id; Buy Menu: iSelectedBuyMenuItem
         MsgPlayerEventFromServer::UOptionalData m_optData2; // TeamSelect: toggle spectator mode
         MsgPlayerEventFromServer::UOptionalData m_optData3;
     }; // MsgUserInGameMenuCmd

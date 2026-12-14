@@ -134,6 +134,11 @@ namespace proofps_dd
             const proofps_dd::Config& config,
             PGEcfgProfiles& cfgProfiles,
             WeaponHandling& wpnHandling);
+        void handlePlayerFinancialServiceReq(
+            Player& player,
+            const int& iSelectedAction,
+            const proofps_dd::Config& config,
+            PGEcfgProfiles& /*cfgProfiles*/);
         void handleExplosionMultiKill(
             int nPlayersDiedByExplosion);
         void writePlayerList();

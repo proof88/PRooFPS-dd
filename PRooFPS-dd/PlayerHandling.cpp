@@ -692,6 +692,103 @@ void proofps_dd::PlayerHandling::handlePlayerBuyWpnReq(
 
 } // handlePlayerBuyWpnReq()
 
+void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
+    Player& player,
+    const int& iSelectedAction,
+    const proofps_dd::Config& config,
+    PGEcfgProfiles& /*cfgProfiles*/)
+{
+    // both server and client come here
+
+    // keep conditions here in sync with InputHandling::clientKeyboardWhenConnectedToServer()
+
+    if (player.isInSpectatorMode() || player.isForcedSpectating())
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, player is spectating!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str());
+        return;
+    }
+
+    if (!GameMode::getGameMode()->isPlayerAllowedForGameplay(player))
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, player not allowed for gameplay!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str());
+        return;
+    }
+
+    bool bRoundGame = GameMode::getGameMode()->isRoundBased();
+    const TeamRoundGameMode* trg = nullptr;
+    if (bRoundGame)
+    {
+        trg = dynamic_cast<TeamRoundGameMode*>(GameMode::getGameMode());
+        bRoundGame = (trg != nullptr);
+    }
+    if (!bRoundGame)
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, action: %d, cannot buy in non-round game mode!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction);
+        return;
+    }
+
+    assert(trg);
+    if (!config.isFinanceEnabled())
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, action: %d, cannot buy when Finance is disabled!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction);
+        return;
+    }
+
+    if (!trg->isMarketOpen(config.isFinanceEnabled(), config.getMarketOpenDurationSecs()))
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, action: %d, cannot buy when market is closed!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction);
+        return;
+    }
+
+    if ((iSelectedAction == static_cast<int>(GUI::BuyMenuServiceAction::None)) ||
+        (iSelectedAction >= static_cast<int>(GUI::BuyMenuServiceAction::COUNT)))
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, INVALID action: %d!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction);
+        return;
+    }
+
+    //const auto eSelectedAction = static_cast<GUI::BuyMenuServiceAction>(iSelectedAction);
+    const int nPrice = 0;
+
+    if (nPrice < 0)
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): connHandleServerSide: %u, name: %s, action: %d, price is INVALID: %d!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction, nPrice);
+        assert(false); // crash in debug
+        return;
+    }
+
+    if (player.getFiatMoney() < nPrice)
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): connHandleServerSide: %u, name: %s, action: %d, insufficient funds!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction);
+        return;
+    }
+
+    // TODO: add logic for selected action
+
+    player.getFiatMoney() -= static_cast<float>(nPrice);
+
+    getConsole().EOLn(
+        "PlayerHandling::%s(): connHandleServerSide: %u, name: %s, action: %d, bought for %d USD!",
+        __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction, nPrice);
+
+} // handlePlayerFinancialServiceReq()
+
 void proofps_dd::PlayerHandling::handleExplosionMultiKill(
     int nPlayersDiedByExplosion)
 {
@@ -994,7 +1091,7 @@ bool proofps_dd::PlayerHandling::handleUserNameChange(
 {
     // TODO: make sure received user name is properly null-terminated! someone else could had sent that, e.g. malicious client or server
 
-    GameMode* gameMode = GameMode::getGameMode();
+    GameMode* const gameMode = GameMode::getGameMode();
     assert(gameMode);
 
     const auto playerIt = m_mapPlayers.find(connHandleServerSide);
@@ -1822,11 +1919,27 @@ bool proofps_dd::PlayerHandling::serverHandleUserInGameMenuCmd(
             player, static_cast<unsigned int>(msg.m_optData1.m_nValue), msg.m_optData2.m_bValue, config, cfgProfiles, smokes);
         break;
     case static_cast<int>(GUI::InGameMenuState::Buy):
-        handlePlayerBuyWpnReq(
-            player, msg.m_optData1.m_nValue, config, cfgProfiles, wpnHandling);
+        switch (msg.m_iInGameSubMenu)
+        {
+        case static_cast<int>(GUI::BuyMenuPage::Buy):
+            handlePlayerBuyWpnReq(
+                player, msg.m_optData1.m_nValue, config, cfgProfiles, wpnHandling);
+            break;
+        case static_cast<int>(GUI::BuyMenuPage::Services):
+            handlePlayerFinancialServiceReq(
+                player, msg.m_optData1.m_nValue, config, cfgProfiles);
+            break;
+        default:
+            getConsole().EOLn(
+                "PlayerHandling::%s(): ERROR: BAD sub menu id: %d in menu %d, with player connHandleServerSide: %u!",
+                __func__, msg.m_iInGameSubMenu, msg.m_iInGameMenu, connHandleServerSide);
+            assert(false);  // crash in debug, don't crash in release
+        }
         break;
     default:
-        getConsole().EOLn("PlayerHandling::%s(): bad event id: %d about player with connHandleServerSide: %u!", __func__, msg.m_iInGameMenu, connHandleServerSide);
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: BAD in-game menu id: %d, with player connHandleServerSide: %u!",
+            __func__, msg.m_iInGameMenu, connHandleServerSide);
         assert(false);  // crash in debug, don't crash in release
     }
 

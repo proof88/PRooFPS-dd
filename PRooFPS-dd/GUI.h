@@ -83,6 +83,15 @@ namespace proofps_dd
             COUNT
         };
 
+        enum class BuyMenuServiceAction
+        {
+            None,
+            SendMoney,
+            PutBounty,
+            BuyFrag,
+            COUNT
+        };
+
         struct BuyMenuEntry
         {
             std::string m_sLabel;
@@ -90,6 +99,9 @@ namespace proofps_dd
             ImGuiKey_ m_eKeyCode;
             MapItemType m_itemType;
         };
+
+        static proofps_dd::GUI::BuyMenuPage getBuyMenuSubMenu(
+            const pge_network::PgePacket& pkt);
 
         static constexpr char* CVAR_GUI_MAINMENU = "gui_mainmenu";
 
@@ -423,13 +435,22 @@ namespace proofps_dd
             const proofps_dd::Player& player);
         static float proofps_dd::GUI::buildBuyMenuEntries(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
-        static bool processSelectedBuyMenuItemType(
+        static bool initBuyMenuPkt(
+            pge_network::PgePacket& pkt,
+            const BuyMenuPage& eInGameSubMenu);
+        static bool processBuyMenuBuyPageSelectedItemType(
             const int& eBuyingItemType,
             const proofps_dd::Player& player);
-        static void drawInGameBuyMenu(
+        static void drawInGameBuyMenuBuyPage(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
         static void cleanInGameBuyMenu();
-        static void drawInGameFinancialServicesMenu(
+        static BuyMenuServiceAction getBuyMenuServicesPageSelectedAction(
+            const float& fBeginPosX,
+            const float& fBtnWidth,
+            const float& fBtnHeight);
+        static bool processBuyMenuServicesPageSelectedAction(
+            const BuyMenuServiceAction& eSelectedAction, proofps_dd::Player& currentPlayer);
+        static void drawInGameBuyMenuFinancialServicesPage(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
         static void drawBuyMenuPages(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
