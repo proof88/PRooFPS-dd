@@ -404,7 +404,7 @@ void proofps_dd::PRooFPSddPGE::onGameRunning()
             {
                 if (connect())
                 {
-                    m_gui.hideInGameMenu(); // clear up potentially stale stuff wrt Buy menu, etc.
+                    m_gui.hideInGameMenu(); // clear up potentially stale stuff wrt Buy menu, etc., maybe shall be in PlayerHandling::handleUserDisconnected()
                     m_gui.getXHair()->showInCenter();
                     //m_gui.getMinimap()->show();
                     resetSendClientUpdatesCounter(m_config);
