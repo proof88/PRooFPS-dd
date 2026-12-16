@@ -129,6 +129,7 @@ namespace proofps_dd
         const int getMedkitPrice() const;
         const int getArmorPrice() const;
         const int getJetLaxPrice() const;
+        const int getFragPrice() const;
         const bool& isTradingEnabled() const;
 
         const bool& arePickupableItemsPresent() const;

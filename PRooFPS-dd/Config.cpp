@@ -616,6 +616,16 @@ const int proofps_dd::Config::getJetLaxPrice() const
     return it->second.getAsInt();
 }
 
+const int proofps_dd::Config::getFragPrice() const
+{
+    const auto it = m_pge.getConfigProfiles().getVars().find(GameMode::szCvarSvRgmFragPrice);
+    if (it == m_pge.getConfigProfiles().getVars().end())
+    {
+        return 0;
+    }
+    return it->second.getAsInt();
+}
+
 const bool& proofps_dd::Config::isTradingEnabled() const
 {
     return m_bTrading;

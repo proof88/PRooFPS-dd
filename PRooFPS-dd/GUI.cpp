@@ -813,6 +813,7 @@ int proofps_dd::GUI::m_iSelectedItemPlayersListForMoneySendComboBox = -1;
 int proofps_dd::GUI::m_nAmountForMoneySend = 0;
 std::string proofps_dd::GUI::m_playersListForBountyPutComboBox;
 int proofps_dd::GUI::m_iSelectedItemPlayersListForBountyPutComboBox = -1;
+int proofps_dd::GUI::m_nAmountForPutBounty = 0;
 
 proofps_dd::XHair* proofps_dd::GUI::m_pXHair = nullptr;
 proofps_dd::Minimap* proofps_dd::GUI::m_pMinimap = nullptr;
@@ -3637,6 +3638,7 @@ void proofps_dd::GUI::cleanInGameBuyMenu()
 
     m_playersListForBountyPutComboBox.clear();
     m_iSelectedItemPlayersListForBountyPutComboBox = -1;
+    m_nAmountForPutBounty = 0;
 }
 
 void proofps_dd::GUI::updateSendMoneyRecipientCombobox(
@@ -3674,6 +3676,7 @@ void proofps_dd::GUI::updatePutBountyTargetCombobox(
     }
     m_iSelectedItemPlayersListForBountyPutComboBox =
         m_playersListForBountyPutComboBox.empty() ? -1 : 0;
+    m_nAmountForPutBounty = 0;
 }
 
 void proofps_dd::GUI::drawBuyMenuServicesPageSendMoneyRows(
@@ -3684,7 +3687,7 @@ void proofps_dd::GUI::drawBuyMenuServicesPageSendMoneyRows(
     BuyMenuServiceAction& eServiceAction,
     const Player& currentPlayer)
 {
-    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Send Money");
+    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Send Money (fee: $0)");
 
     assert(m_pImFontHudSmallerScaled);
     ImGui::PushFont(m_pImFontHudSmallerScaled);
@@ -3726,6 +3729,81 @@ void proofps_dd::GUI::drawBuyMenuServicesPageSendMoneyRows(
     ImGui::PopFont();
 } // drawBuyMenuServicesPageSendMoneyRows()
 
+void proofps_dd::GUI::drawBuyMenuServicesPagePutBountyRows(
+    const float& fBeginPosX,
+    const float& fBtnWidth,
+    const float& fBtnHeight,
+    const float& fWindowWidth,
+    BuyMenuServiceAction& eServiceAction,
+    const Player& currentPlayer)
+{
+    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Put Bounty (fee: 10%)");
+
+    assert(m_pImFontHudSmallerScaled);
+    ImGui::PushFont(m_pImFontHudSmallerScaled);
+
+    const float fInputTextBoxAmountWidth = ImGui::CalcTextSize("0000000").x + 50.f;
+    ImGui::PushItemWidth(fInputTextBoxAmountWidth);
+    if (ImGui::InputInt("$##inputAmountForPutBounty", &m_nAmountForPutBounty, 500, 1000))
+    {
+        m_nAmountForPutBounty = std::max(0, std::min(static_cast<int>(floor(currentPlayer.getFiatMoney())), m_nAmountForPutBounty));
+    }
+    ImGui::PopItemWidth();
+    ImGui::SameLine();
+
+    drawText(ImGui::GetCursorPosX(), ImGui::GetCursorPosY(), "for:");
+    ImGui::SameLine();
+
+    const float nComboboxWidth =
+        fWindowWidth - fBeginPosX - ImGui::CalcTextSize("$").x -
+        fInputTextBoxAmountWidth - fBtnWidth -
+        2 * ImGui::GetStyle().WindowPadding.x - 6 * ImGui::GetStyle().ItemSpacing.x;
+    ImGui::PushItemWidth(nComboboxWidth);
+
+    if (ImGui::Combo( /* this is the items_separated_by_zeros version where we don't specify item count */
+        "##comboBountyTarget",
+        &m_iSelectedItemPlayersListForBountyPutComboBox,
+        m_playersListForBountyPutComboBox.c_str()))
+    {
+        // no-op
+    }
+    ImGui::PopItemWidth();
+    ImGui::SameLine();
+
+    // In case of buttons, remove size argument (ImVec2) to auto-resize.
+    if (ImGui::Button("Put", ImVec2(fBtnWidth, fBtnHeight)))
+    {
+        eServiceAction = BuyMenuServiceAction::PutBounty;
+    }
+
+    ImGui::PopFont();
+} // drawBuyMenuServicesPagePutBountyRows()
+
+void proofps_dd::GUI::drawBuyMenuServicesPageBuyFragRows(
+    const float& fBeginPosX,
+    const float& fBtnWidth,
+    const float& fBtnHeight,
+    const float& fWindowWidth,
+    BuyMenuServiceAction& eServiceAction,
+    const Player& currentPlayer)
+{
+    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Buy Frag");
+
+    assert(m_pImFontHudSmallerScaled);
+    ImGui::PushFont(m_pImFontHudSmallerScaled);
+
+    assert(m_pConfig);
+    const std::string sLabel = "Buy 1 Frag for $ " + std::to_string(m_pConfig->getFragPrice());
+
+    // In case of buttons, remove size argument (ImVec2) to auto-resize.
+    if (ImGui::Button(sLabel.c_str(), ImVec2(ImGui::CalcTextSize(sLabel.c_str()).x + 10.f, fBtnHeight)))
+    {
+        eServiceAction = BuyMenuServiceAction::BuyFrag;
+    }
+
+    ImGui::PopFont();
+} // drawBuyMenuServicesPageBuyFragRows()
+
 /**
 * @return The selected action, which can be None if the user did not select anything.
 */
@@ -3747,32 +3825,26 @@ proofps_dd::GUI::BuyMenuServiceAction proofps_dd::GUI::getBuyMenuServicesPageSel
         currentPlayer);
 
     ImGui::Separator();
+    ImGui::NewLine();
 
-    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Put Bounty");
+    drawBuyMenuServicesPagePutBountyRows(
+        fBeginPosX,
+        fBtnWidth,
+        fBtnHeight,
+        fWindowWidth,
+        eServiceAction,
+        currentPlayer);
 
-    ImGui::PushFont(m_pImFontHudSmallerScaled);
-    // TODO: Amount input box + combobox with players list (enemies only) + a button that sends
-
-    // In case of buttons, remove size argument (ImVec2) to auto-resize.
-    if (ImGui::Button("Put", ImVec2(fBtnWidth, fBtnHeight)))
-    {
-        eServiceAction = BuyMenuServiceAction::PutBounty;
-    }
-
-    ImGui::PopFont();
     ImGui::Separator();
+    ImGui::NewLine();
 
-    drawText(fBeginPosX, ImGui::GetCursorPosY(), "Buy Frag");
-
-    ImGui::PushFont(m_pImFontHudSmallerScaled);
-    // TODO a label telling the price + button that sends
-
-    // In case of buttons, remove size argument (ImVec2) to auto-resize.
-    if (ImGui::Button("Buy", ImVec2(fBtnWidth, fBtnHeight)))
-    {
-        eServiceAction = BuyMenuServiceAction::BuyFrag;
-    }
-    ImGui::PopFont();
+    drawBuyMenuServicesPageBuyFragRows(
+        fBeginPosX,
+        fBtnWidth,
+        fBtnHeight,
+        fWindowWidth,
+        eServiceAction,
+        currentPlayer);
 
     return eServiceAction;
 } // getBuyMenuServicesPageSelectedAction()
@@ -3786,25 +3858,27 @@ proofps_dd::GUI::BuyMenuServiceAction proofps_dd::GUI::getBuyMenuServicesPageSel
 *         -1 on error.
 */
 int proofps_dd::GUI::getServerSideConnHandleByComboboxItemIndex(
-    int iSelectedItemPlayersListForMoneySendComboBox,
-    std::string playersListForMoneySendComboBox)
+    int iSelectedItemPlayersListComboBox,
+    const std::string& playersListComboBox)
 {
-    if (playersListForMoneySendComboBox.empty())
+    if (playersListComboBox.empty())
     {
         // silent ignore
         return -1;
     }
 
-    if ((iSelectedItemPlayersListForMoneySendComboBox < 0) ||
-        (iSelectedItemPlayersListForMoneySendComboBox >= static_cast<int>(m_pMapPlayers->size())))
+    assert(m_pMapPlayers);
+
+    if ((iSelectedItemPlayersListComboBox < 0) ||
+        (iSelectedItemPlayersListComboBox >= static_cast<int>(m_pMapPlayers->size())))
     {
-        getConsole().EOLn("%s: ERROR: invalid index: %d!", __func__, iSelectedItemPlayersListForMoneySendComboBox);
+        getConsole().EOLn("%s: ERROR: invalid index: %d!", __func__, iSelectedItemPlayersListComboBox);
         return -1;
     }
 
     int iCurrentItemIndex = 0;
-    const char* p = playersListForMoneySendComboBox.c_str();
-    while (*p && (iCurrentItemIndex != iSelectedItemPlayersListForMoneySendComboBox))
+    const char* p = playersListComboBox.c_str();
+    while (*p && (iCurrentItemIndex != iSelectedItemPlayersListComboBox))
     {
         p += strlen(p) + 1;
         iCurrentItemIndex++;
@@ -3813,11 +3887,10 @@ int proofps_dd::GUI::getServerSideConnHandleByComboboxItemIndex(
     const std::string sFoundPlayerName = p;
     if ( sFoundPlayerName.empty() /* *p == '\0' */)
     {
-        getConsole().EOLn("%s: ERROR: invalid index: %d!", __func__, iSelectedItemPlayersListForMoneySendComboBox);
+        getConsole().EOLn("%s: ERROR: invalid index: %d!", __func__, iSelectedItemPlayersListComboBox);
         return -1;
     }
 
-    assert(m_pMapPlayers);
     for (const auto& connHandlePlayerPair : *m_pMapPlayers)
     {
         if (connHandlePlayerPair.second.getName() == sFoundPlayerName)
@@ -3826,9 +3899,58 @@ int proofps_dd::GUI::getServerSideConnHandleByComboboxItemIndex(
         }
     }
     
-    getConsole().EOLn("%s: ERROR: not found name for index: %d!", __func__, iSelectedItemPlayersListForMoneySendComboBox);
+    getConsole().EOLn("%s: ERROR: not found name for index: %d!", __func__, iSelectedItemPlayersListComboBox);
     return -1;
 }
+
+bool proofps_dd::GUI::processBuyMenuServicesPageSendMoneyOrPutBounty(
+    pge_network::PgePacket& pktUserInGameMenuCmd,
+    const BuyMenuServiceAction& eSelectedAction,
+    const int& nPrice)
+{
+    assert(eSelectedAction == BuyMenuServiceAction::SendMoney ||
+        (eSelectedAction == BuyMenuServiceAction::PutBounty));
+
+    int iRecipientServerSideConnHandle = -1;
+
+    switch (eSelectedAction)
+    {
+    case BuyMenuServiceAction::SendMoney:
+        iRecipientServerSideConnHandle =
+            getServerSideConnHandleByComboboxItemIndex(
+                m_iSelectedItemPlayersListForMoneySendComboBox,
+                m_playersListForMoneySendComboBox);
+
+        break;
+    case BuyMenuServiceAction::PutBounty:
+        iRecipientServerSideConnHandle =
+            getServerSideConnHandleByComboboxItemIndex(
+                m_iSelectedItemPlayersListForBountyPutComboBox,
+                m_playersListForBountyPutComboBox);
+        break;
+    }
+
+    if (iRecipientServerSideConnHandle < 0)
+    {
+        getConsole().EOLn("GUI::%s(): ERROR: iRecipientServerSideConnHandle: %d!", __func__, iRecipientServerSideConnHandle);
+        return false;
+    }
+
+    proofps_dd::MsgUserInGameMenuCmd::setBuyMenuServiceRecipient(pktUserInGameMenuCmd, iRecipientServerSideConnHandle);
+    proofps_dd::MsgUserInGameMenuCmd::setBuyMenuServiceAmount(pktUserInGameMenuCmd, nPrice);
+
+    return true;
+} // processBuyMenuServicesPageSendMoneyOrPutBounty()
+
+bool proofps_dd::GUI::processBuyMenuServicesPageBuyFrag(
+    pge_network::PgePacket& pktUserInGameMenuCmd)
+{
+    assert(eSelectedAction == BuyMenuServiceAction::BuyFrag);
+    
+    // for now, no additional handling is needed here, server knows frag price anyway
+
+    return true;
+} // processBuyMenuServicesPageBuyFrag
 
 /**
 * @return True if Buy menu shall be closed, false otherwise.
@@ -3844,7 +3966,24 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
     assert(eSelectedAction != BuyMenuServiceAction::COUNT);
 
     assert(m_pConfig);
-    const int nPrice = 0; // TODO: select price from config
+    int nPrice = 0;
+    switch (eSelectedAction)
+    {
+    case BuyMenuServiceAction::SendMoney:
+        nPrice = m_nAmountForMoneySend;
+        break;
+    case BuyMenuServiceAction::PutBounty:
+        nPrice = m_nAmountForPutBounty;
+        break;
+    case BuyMenuServiceAction::BuyFrag:
+        // no-op
+        break;
+    default:
+        getConsole().EOLn("GUI::%s(): unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));
+        assert(false);
+        return false;
+    }
+
     if ((currentPlayer.getFiatMoney() < nPrice) || (nPrice < 0))
     {
         assert(m_pPge);
@@ -3866,27 +4005,25 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
 
     proofps_dd::MsgUserInGameMenuCmd::setBuyMenuSelectedItem(pktUserInGameMenuCmd, static_cast<int>(eSelectedAction));
 
+    bool bSuccess = false;
     switch (eSelectedAction)
     {
     case BuyMenuServiceAction::SendMoney:
-        const int iRecipientServerSideConnHandle =
-            getServerSideConnHandleByComboboxItemIndex(
-                m_iSelectedItemPlayersListForMoneySendComboBox,
-                m_playersListForMoneySendComboBox);
-        if (iRecipientServerSideConnHandle < 0)
-        {
-            getConsole().EOLn("GUI::%s(): ERROR: iRecipientServerSideConnHandle: %d!", __func__, iRecipientServerSideConnHandle);
-            return false;
-        }
-        proofps_dd::MsgUserInGameMenuCmd::setBuyMenuServiceRecipient(pktUserInGameMenuCmd, iRecipientServerSideConnHandle);
-        proofps_dd::MsgUserInGameMenuCmd::setBuyMenuServiceAmount(pktUserInGameMenuCmd, nPrice);
-        break;
     case BuyMenuServiceAction::PutBounty:
-
+        bSuccess = processBuyMenuServicesPageSendMoneyOrPutBounty(pktUserInGameMenuCmd, eSelectedAction, nPrice);
+        break;
+    case BuyMenuServiceAction::BuyFrag:
+        bSuccess = processBuyMenuServicesPageBuyFrag(pktUserInGameMenuCmd);
         break;
     default:
         getConsole().EOLn("GUI::%s(): unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));
         assert(false);
+        return false;
+    }
+
+    if (!bSuccess)
+    {
+        getConsole().EOLn("GUI::%s(): ERROR: service %d unavailable!", __func__, static_cast<int>(eSelectedAction));
         return false;
     }
 
@@ -3933,7 +4070,7 @@ void proofps_dd::GUI::drawInGameBuyMenuFinancialServicesPage(
         m_fFontSizePxHudGeneralScaled * nTextRows +
         nButtonRows * fBtnHeight +
         (nTextRows + nButtonRows - 1) * ImGui::GetStyle().ItemSpacing.y + 
-        nSeparators * ImGui::GetStyle().ItemSpacing.y;
+        nSeparators * (ImGui::GetStyle().ItemSpacing.y + m_fFontSizePxHudGeneralScaled);
     const float fWindowHeight = fContentHeight + 2 * ImGui::GetStyle().WindowPadding.y;
 
     ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));

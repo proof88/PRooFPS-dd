@@ -113,6 +113,7 @@ namespace proofps_dd
         static constexpr char* szCvarSvRgmMedkitPrice = "sv_rgm_price_medkit";
         static constexpr char* szCvarSvRgmArmorPrice = "sv_rgm_price_armor";
         static constexpr char* szCvarSvRgmJetLaxPrice = "sv_rgm_price_jetlax";
+        static constexpr char* szCvarSvRgmFragPrice = "sv_rgm_price_frag";
         static constexpr char* szCvarSvRgmTrading = "sv_rgm_trading";
 
         static constexpr int nSvGmTimeLimitSecsDef = 0;

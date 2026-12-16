@@ -246,6 +246,7 @@ namespace proofps_dd
         static int m_nAmountForMoneySend;
         static std::string m_playersListForBountyPutComboBox;
         static int m_iSelectedItemPlayersListForBountyPutComboBox;
+        static int m_nAmountForPutBounty;
 
         /* Misc */
 
@@ -460,6 +461,20 @@ namespace proofps_dd
             const float& fWindowWidth,
             BuyMenuServiceAction& eServiceAction,
             const Player& currentPlayer);
+        static void drawBuyMenuServicesPagePutBountyRows(
+            const float& fBeginPosX,
+            const float& fBtnWidth,
+            const float& fBtnHeight,
+            const float& fWindowWidth,
+            BuyMenuServiceAction& eServiceAction,
+            const Player& currentPlayer);
+        static void drawBuyMenuServicesPageBuyFragRows(
+            const float& fBeginPosX,
+            const float& fBtnWidth,
+            const float& fBtnHeight,
+            const float& fWindowWidth,
+            BuyMenuServiceAction& eServiceAction,
+            const Player& currentPlayer);
         static BuyMenuServiceAction getBuyMenuServicesPageSelectedAction(
             const float& fBeginPosX,
             const float& fBtnWidth,
@@ -468,7 +483,13 @@ namespace proofps_dd
             const Player& currentPlayer);
         static int getServerSideConnHandleByComboboxItemIndex(
             int iSelectedItemPlayersListForMoneySendComboBox,
-            std::string playersListForMoneySendComboBox);
+            const std::string& playersListForMoneySendComboBox);
+        static bool processBuyMenuServicesPageSendMoneyOrPutBounty(
+            pge_network::PgePacket& pktUserInGameMenuCmd,
+            const BuyMenuServiceAction& eSelectedAction,
+            const int& nPrice);
+        static bool processBuyMenuServicesPageBuyFrag(
+            pge_network::PgePacket& pktUserInGameMenuCmd);
         static bool processBuyMenuServicesPageSelectedAction(
             const BuyMenuServiceAction& eSelectedAction, proofps_dd::Player& currentPlayer);
         static void drawInGameBuyMenuFinancialServicesPage(
