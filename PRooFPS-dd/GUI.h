@@ -241,6 +241,11 @@ namespace proofps_dd
         static const Weapon* m_wpnShowDetail;
         static MapItemType m_mapItemTypeShowDetail;
         static BuyMenuPage m_buyMenuPageCurrent;
+        static std::string m_playersListForMoneySendComboBox;
+        static int m_iSelectedItemPlayersListForMoneySendComboBox;
+        static int m_nAmountForMoneySend;
+        static std::string m_playersListForBountyPutComboBox;
+        static int m_iSelectedItemPlayersListForBountyPutComboBox;
 
         /* Misc */
 
@@ -444,10 +449,26 @@ namespace proofps_dd
         static void drawInGameBuyMenuBuyPage(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itCurrentPlayer);
         static void cleanInGameBuyMenu();
+        static void updateSendMoneyRecipientCombobox(
+            const Player& currentPlayer);
+        static void updatePutBountyTargetCombobox(
+            const Player& currentPlayer);
+        static void drawBuyMenuServicesPageSendMoneyRows(
+            const float& fBeginPosX,
+            const float& fBtnWidth,
+            const float& fBtnHeight,
+            const float& fWindowWidth,
+            BuyMenuServiceAction& eServiceAction,
+            const Player& currentPlayer);
         static BuyMenuServiceAction getBuyMenuServicesPageSelectedAction(
             const float& fBeginPosX,
             const float& fBtnWidth,
-            const float& fBtnHeight);
+            const float& fBtnHeight,
+            const float& fWindowWidth,
+            const Player& currentPlayer);
+        static int getServerSideConnHandleByComboboxItemIndex(
+            int iSelectedItemPlayersListForMoneySendComboBox,
+            std::string playersListForMoneySendComboBox);
         static bool processBuyMenuServicesPageSelectedAction(
             const BuyMenuServiceAction& eSelectedAction, proofps_dd::Player& currentPlayer);
         static void drawInGameBuyMenuFinancialServicesPage(

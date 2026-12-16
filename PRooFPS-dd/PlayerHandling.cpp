@@ -23,37 +23,6 @@ const char* proofps_dd::PlayerHandling::getLoggerModuleName()
     return "PlayerHandling";
 }
 
-proofps_dd::PlayerHandling::PlayerHandling(
-    PGE& pge,
-    proofps_dd::Durations& durations,
-    proofps_dd::GUI& gui,
-    std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>& mapPlayers,
-    proofps_dd::Maps& maps,
-    proofps_dd::Sounds& sounds,
-    proofps_dd::CameraHandling& camera) :
-    proofps_dd::Networking(pge, durations),
-    m_pge(pge),
-    m_gui(gui),
-    m_mapPlayers(mapPlayers),
-    m_maps(maps),
-    m_sounds(sounds),
-    m_camera(camera)
-{
-    // note that the following should not be touched here as they are not fully constructed when we are here:
-    // pge, durations, gui, maps, sounds
-    // But they can used in other functions.
-
-    // Since this class is used to build up the PRooFPSddPGE class which is derived from PGE class, PGE is not yet initialized
-    // when this ctor is invoked. PRooFPSddPGE initializes PGE later. Furthermore, even the pimpl object inside PGE might not
-    // be existing at this point, only isGameRunning() is safe to call. The following assertion is reminding me of that:
-    assert(!pge.isGameRunning());
-}
-
-CConsole& proofps_dd::PlayerHandling::getConsole() const
-{
-    return CConsole::getConsoleInstance(getLoggerModuleName());
-}
-
 int proofps_dd::PlayerHandling::getNonWeaponMapItemPrice(
     const proofps_dd::MapItemType& eSelectedMapItemType,
     const proofps_dd::Config& config)
@@ -83,8 +52,57 @@ int proofps_dd::PlayerHandling::getItemPriceForPlayer(
         // buy wpn with default ammo
         return pWpnToBuy->getPrice();
     }
-    
+
     return getNonWeaponMapItemPrice(eMapItemType, config);
+}
+
+bool proofps_dd::PlayerHandling::canPlayerReceiveMoneyFromPlayer(
+    const proofps_dd::Player& recipient, const proofps_dd::Player& sender)
+{
+    return !recipient.getName().empty() &&
+        !recipient.isInSpectatorMode() &&
+        (recipient.getServerSideConnectionHandle() != sender.getServerSideConnectionHandle()) &&
+        (recipient.getTeamId() == sender.getTeamId());
+}
+
+bool proofps_dd::PlayerHandling::canPlayerPutBountyOnPlayer(
+    const proofps_dd::Player& target, const proofps_dd::Player& sender)
+{
+    return !target.getName().empty() &&
+        !target.isInSpectatorMode() &&
+        (target.getServerSideConnectionHandle() != sender.getServerSideConnectionHandle()) &&
+        (target.getTeamId() != sender.getTeamId());
+}
+
+proofps_dd::PlayerHandling::PlayerHandling(
+    PGE& pge,
+    proofps_dd::Durations& durations,
+    proofps_dd::GUI& gui,
+    std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>& mapPlayers,
+    proofps_dd::Maps& maps,
+    proofps_dd::Sounds& sounds,
+    proofps_dd::CameraHandling& camera) :
+    proofps_dd::Networking(pge, durations),
+    m_pge(pge),
+    m_gui(gui),
+    m_mapPlayers(mapPlayers),
+    m_maps(maps),
+    m_sounds(sounds),
+    m_camera(camera)
+{
+    // note that the following should not be touched here as they are not fully constructed when we are here:
+    // pge, durations, gui, maps, sounds
+    // But they can used in other functions.
+
+    // Since this class is used to build up the PRooFPSddPGE class which is derived from PGE class, PGE is not yet initialized
+    // when this ctor is invoked. PRooFPSddPGE initializes PGE later. Furthermore, even the pimpl object inside PGE might not
+    // be existing at this point, only isGameRunning() is safe to call. The following assertion is reminding me of that:
+    assert(!pge.isGameRunning());
+}
+
+CConsole& proofps_dd::PlayerHandling::getConsole() const
+{
+    return CConsole::getConsoleInstance(getLoggerModuleName());
 }
 
 

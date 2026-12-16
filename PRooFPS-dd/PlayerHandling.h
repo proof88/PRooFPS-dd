@@ -44,6 +44,23 @@ namespace proofps_dd
 
         static const char* getLoggerModuleName();
 
+        static int getNonWeaponMapItemPrice(
+            const proofps_dd::MapItemType& eSelectedMapItemType,
+            const proofps_dd::Config& config);
+        static int getItemPriceForPlayer(
+            const proofps_dd::Player& player,
+            const Weapon* pWpnToBuy,
+            const proofps_dd::MapItemType& eMapItemType,
+            const proofps_dd::Config& config);
+
+        static bool canPlayerReceiveMoneyFromPlayer(
+            const proofps_dd::Player& recipient,
+            const proofps_dd::Player& sender);
+
+        static bool canPlayerPutBountyOnPlayer(
+            const proofps_dd::Player& target,
+            const proofps_dd::Player& sender);
+
         // ---------------------------------------------------------------------------
 
         CConsole& getConsole() const;
@@ -62,15 +79,6 @@ namespace proofps_dd
         PlayerHandling& operator=(const PlayerHandling&) = delete;
         PlayerHandling(PlayerHandling&&) = delete;
         PlayerHandling&& operator=(PlayerHandling&&) = delete;
-
-        int getNonWeaponMapItemPrice(
-            const proofps_dd::MapItemType& eSelectedMapItemType,
-            const proofps_dd::Config& config);
-        int getItemPriceForPlayer(
-            const proofps_dd::Player& player,
-            const Weapon* pWpnToBuy,
-            const proofps_dd::MapItemType& eMapItemType,
-            const proofps_dd::Config& config);
 
     protected:
 

@@ -1256,13 +1256,29 @@ namespace proofps_dd
             msgUserInGameMenuCmd.m_optData1 = iSelectedBuyMenuItem;
         }
 
+        static void setBuyMenuServiceRecipient(pge_network::PgePacket& pkt, const int& iRecipientServerSideConnHandle)
+        {
+            // TODO: later we should offset pMsgApp because other messages might be already inside this pkt!
+            proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<proofps_dd::MsgUserInGameMenuCmd>(pkt);
+            assert(msgUserInGameMenuCmd.m_iInGameSubMenu != 0); // crash in debug: set submenu first!
+            msgUserInGameMenuCmd.m_optData2 = iRecipientServerSideConnHandle;
+        }
+
+        static void setBuyMenuServiceAmount(pge_network::PgePacket& pkt, const int& nPrice)
+        {
+            // TODO: later we should offset pMsgApp because other messages might be already inside this pkt!
+            proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<proofps_dd::MsgUserInGameMenuCmd>(pkt);
+            assert(msgUserInGameMenuCmd.m_iInGameSubMenu != 0); // crash in debug: set submenu first!
+            msgUserInGameMenuCmd.m_optData3 = nPrice;
+        }
+
         // idea is similar to as how MsgPlayerEventFromServer works
         int m_iInGameMenu;    // mandatory, see GUI::InGameMenuState
         int m_iInGameSubMenu; // optional for some in-game menus but mandatory for some others, see GUI::BuyMenuPage, etc.
 
         // meaning of these members is determined by m_iInGameMenu and optionally m_iInGameSubMenu
-        MsgPlayerEventFromServer::UOptionalData m_optData1; // TeamSelect: team id; Buy Menu: iSelectedBuyMenuItem
-        MsgPlayerEventFromServer::UOptionalData m_optData2; // TeamSelect: toggle spectator mode
+        MsgPlayerEventFromServer::UOptionalData m_optData1; // TeamSelect: team id; Buy Menu: iSelectedBuyMenuItem to buy or Service: functionality
+        MsgPlayerEventFromServer::UOptionalData m_optData2; // TeamSelect: toggle spectator mode;
         MsgPlayerEventFromServer::UOptionalData m_optData3;
     }; // MsgUserInGameMenuCmd
     static_assert(std::is_trivial_v<MsgUserInGameMenuCmd>);
