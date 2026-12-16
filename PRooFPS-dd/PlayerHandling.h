@@ -224,6 +224,13 @@ namespace proofps_dd
         unsigned int m_nSendClientUpdatesInEveryNthTick = 1;
         unsigned int m_nSendClientUpdatesCntr = m_nSendClientUpdatesInEveryNthTick;
 
+        bool canDoMarketOperation(
+            Player& player,
+            const proofps_dd::Config& config,
+            PGEcfgProfiles& cfgProfiles,
+            const GUI::BuyMenuPage& eBuyMenuPage,
+            const int& iPageSubItem);
+
     }; // class PlayerHandling
 
 } // namespace proofps_dd

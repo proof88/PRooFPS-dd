@@ -580,58 +580,16 @@ void proofps_dd::PlayerHandling::handlePlayerBuyWpnReq(
     Player& player,
     const int& iSelectedBuyingItemType,
     const proofps_dd::Config& config,
-    PGEcfgProfiles& /*cfgProfiles*/,
+    PGEcfgProfiles& cfgProfiles,
     proofps_dd::WeaponHandling& wpnHandling)
 {
     // both server and client comes here
 
-    // keep conditions here in sync with InputHandling::clientKeyboardWhenConnectedToServer()
-
-    if (player.isInSpectatorMode() || player.isForcedSpectating())
+    if (!canDoMarketOperation(player, config, cfgProfiles, GUI::BuyMenuPage::Buy, iSelectedBuyingItemType))
     {
         getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, player is spectating!",
+            "PRooFPSddPGE::%s(): connHandleServerSide: %u, name: %s CANNOT do market operation!",
             __func__, player.getServerSideConnectionHandle(), player.getName().c_str());
-        return;
-    }
-
-    if (!GameMode::getGameMode()->isPlayerAllowedForGameplay(player))
-    {
-        getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, player not allowed for gameplay!",
-            __func__, player.getServerSideConnectionHandle(), player.getName().c_str());
-        return;
-    }
-
-    bool bRoundGame = GameMode::getGameMode()->isRoundBased();
-    const TeamRoundGameMode* trg = nullptr;
-    if (bRoundGame)
-    {
-        trg = dynamic_cast<TeamRoundGameMode*>(GameMode::getGameMode());
-        bRoundGame = (trg != nullptr);
-    }
-    if (!bRoundGame)
-    {
-        getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, mapItemType: %d, cannot buy in non-round game mode!",
-            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedBuyingItemType);
-        return;
-    }
-
-    assert(trg);
-    if (!config.isFinanceEnabled())
-    {
-        getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, mapItemType: %d, cannot buy when Finance is disabled!",
-            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedBuyingItemType);
-        return;
-    }
-
-    if (!trg->isMarketOpen(config.isFinanceEnabled(), config.getMarketOpenDurationSecs()))
-    {
-        getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, mapItemType: %d, cannot buy when market is closed!",
-            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedBuyingItemType);
         return;
     }
 
@@ -714,57 +672,15 @@ void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
     Player& player,
     const int& iSelectedAction,
     const proofps_dd::Config& config,
-    PGEcfgProfiles& /*cfgProfiles*/)
+    PGEcfgProfiles& cfgProfiles)
 {
     // both server and client come here
 
-    // keep conditions here in sync with InputHandling::clientKeyboardWhenConnectedToServer()
-
-    if (player.isInSpectatorMode() || player.isForcedSpectating())
+    if (!canDoMarketOperation(player, config, cfgProfiles, GUI::BuyMenuPage::Services, iSelectedAction))
     {
         getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, player is spectating!",
+            "PRooFPSddPGE::%s(): connHandleServerSide: %u, name: %s CANNOT do market operation!",
             __func__, player.getServerSideConnectionHandle(), player.getName().c_str());
-        return;
-    }
-
-    if (!GameMode::getGameMode()->isPlayerAllowedForGameplay(player))
-    {
-        getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, player not allowed for gameplay!",
-            __func__, player.getServerSideConnectionHandle(), player.getName().c_str());
-        return;
-    }
-
-    bool bRoundGame = GameMode::getGameMode()->isRoundBased();
-    const TeamRoundGameMode* trg = nullptr;
-    if (bRoundGame)
-    {
-        trg = dynamic_cast<TeamRoundGameMode*>(GameMode::getGameMode());
-        bRoundGame = (trg != nullptr);
-    }
-    if (!bRoundGame)
-    {
-        getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, action: %d, cannot buy in non-round game mode!",
-            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction);
-        return;
-    }
-
-    assert(trg);
-    if (!config.isFinanceEnabled())
-    {
-        getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, action: %d, cannot buy when Finance is disabled!",
-            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction);
-        return;
-    }
-
-    if (!trg->isMarketOpen(config.isFinanceEnabled(), config.getMarketOpenDurationSecs()))
-    {
-        getConsole().EOLn(
-            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, action: %d, cannot buy when market is closed!",
-            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction);
         return;
     }
 
@@ -2023,6 +1939,66 @@ void proofps_dd::PlayerHandling::updatePlayersVisuals(
             }
         }
     }
+}
+
+bool proofps_dd::PlayerHandling::canDoMarketOperation(
+    Player& player,
+    const proofps_dd::Config& config,
+    PGEcfgProfiles& /*cfgProfiles*/,
+    const GUI::BuyMenuPage& eBuyMenuPage,
+    const int& iPageSubItem)
+{
+    // keep conditions here in sync with InputHandling::clientKeyboardWhenConnectedToServer()
+
+    if (player.isInSpectatorMode() || player.isForcedSpectating())
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, player is spectating!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str());
+        return false;
+    }
+
+    if (!GameMode::getGameMode()->isPlayerAllowedForGameplay(player))
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, player not allowed for gameplay!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str());
+        return false;
+    }
+
+    bool bRoundGame = GameMode::getGameMode()->isRoundBased();
+    const TeamRoundGameMode* trg = nullptr;
+    if (bRoundGame)
+    {
+        trg = dynamic_cast<TeamRoundGameMode*>(GameMode::getGameMode());
+        bRoundGame = (trg != nullptr);
+    }
+    if (!bRoundGame)
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, buy menu page: %d, action: %d, cannot buy in non-round game mode!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), static_cast<int>(eBuyMenuPage), iPageSubItem);
+        return false;
+    }
+
+    assert(trg);
+    if (!config.isFinanceEnabled())
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, buy menu page: %d, action: %d, cannot buy when Finance is disabled!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), static_cast<int>(eBuyMenuPage), iPageSubItem);
+        return false;
+    }
+
+    if (!trg->isMarketOpen(config.isFinanceEnabled(), config.getMarketOpenDurationSecs()))
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): ERROR: connHandleServerSide: %u, name: %s, buy menu page: %d, action: %d, cannot buy when market is closed!",
+            __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), static_cast<int>(eBuyMenuPage), iPageSubItem);
+        return false;
+    }
+
+    return true;
 }
 
 
