@@ -10,6 +10,7 @@
     + [Run the Game](#run-the-game)
     + [Keyboard, Mouse](#keyboard-mouse)
     + [User Manual](#user-manual)
+    + [Map Editor](#map-editor)
     + [Debugging](#debugging)
   * [FAQ](#faq)
   * [Build](#build)
@@ -99,6 +100,10 @@ Using this technique you can even continuously bounce yourself upwards between 2
 Currently there is no detailed user manual for the game.  
 In case of any doubt, the manual test files can clarify the normal and expected behavior of the game.  
 These are the `_how-to-manual-test-*.txt` files under the [project tree's Tests directory](https://github.com/proof88/PRooFPS-dd/tree/main/PRooFPS-dd/Tests).
+
+### Map Editor
+
+There is a [web browser based map editor](https://gitlab.com/bodnartibi/proofps-dd-map-editor) made by a true fan.
 
 ### Debugging
 
