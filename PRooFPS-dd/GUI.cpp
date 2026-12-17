@@ -3976,7 +3976,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
         nPrice = m_nAmountForPutBounty;
         break;
     case BuyMenuServiceAction::BuyFrag:
-        // no-op
+        nPrice = 1; // just to let it thru the condition below, but we dont care anyway
         break;
     default:
         getConsole().EOLn("GUI::%s(): ERROR: unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));
@@ -3984,7 +3984,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
         return false;
     }
 
-    if ((currentPlayer.getFiatMoney() < nPrice) || (nPrice < 0))
+    if ((currentPlayer.getFiatMoney() < nPrice) || (nPrice <= 0))
     {
         assert(m_pPge);
         assert(m_pSounds);

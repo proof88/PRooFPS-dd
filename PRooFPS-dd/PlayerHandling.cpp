@@ -668,19 +668,102 @@ void proofps_dd::PlayerHandling::handlePlayerBuyWpnReq(
 
 } // handlePlayerBuyWpnReq()
 
-bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceSendMoneyReq(const proofps_dd::MsgUserInGameMenuCmd& msg)
+/**
+* @return True if all checks passed and recipient received the money, false otherwise.
+*/
+bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceSendMoneyReq(
+    Player& sender,
+    const int& nAmount,
+    const int& iRecipientConnHandleServerside)
 {
-    return false;
+    if (iRecipientConnHandleServerside < 0)
+    {
+        getConsole().EOLn("PlayerHandling::%s(): ERROR: INVALID iRecipientConnHandleServerside: %d!", __func__, iRecipientConnHandleServerside);
+        return false;
+    }
+
+    const auto iRecipient = static_cast<pge_network::PgeNetworkConnectionHandle>(iRecipientConnHandleServerside);
+    const auto itRecipient = m_mapPlayers.find(iRecipient);
+    if (m_mapPlayers.end() == itRecipient)
+    {
+        getConsole().EOLn("PlayerHandling::%s(): ERROR: player not found: iRecipient: %u!", __func__, iRecipient);
+        return false;
+    }
+
+    auto& recipient = itRecipient->second;
+
+    if (!canPlayerReceiveMoneyFromPlayer(recipient, sender))
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): player %u cannot receive money from: %u!", __func__, iRecipient, sender.getServerSideConnectionHandle());
+        return false;
+    }
+
+    recipient.getFiatMoney() += static_cast<float>(nAmount);
+
+    getConsole().EOLn(
+        "PlayerHandling::%s(): player %u received %n USD from: %u!", __func__, iRecipient, nAmount, sender.getServerSideConnectionHandle());
+
+    // sender's money is decreased in the caller function
+    return true;
 }
 
-bool proofps_dd::PlayerHandling::handlePlayerFinancialServicePutBountyReq(const proofps_dd::MsgUserInGameMenuCmd& msg)
+/**
+* @return True if all checks passed and bounty has been put on the target player, false otherwise.
+*/
+bool proofps_dd::PlayerHandling::handlePlayerFinancialServicePutBountyReq(
+    Player& sender,
+    const int& nAmount,
+    const int& iTargetConnHandleServerside)
 {
-    return false;
+    if (iTargetConnHandleServerside < 0)
+    {
+        getConsole().EOLn("PlayerHandling::%s(): ERROR: INVALID iTargetConnHandleServerside: %d!", __func__, iTargetConnHandleServerside);
+        return false;
+    }
+
+    const auto iTarget = static_cast<pge_network::PgeNetworkConnectionHandle>(iTargetConnHandleServerside);
+    const auto itTarget = m_mapPlayers.find(iTarget);
+    if (m_mapPlayers.end() == itTarget)
+    {
+        getConsole().EOLn("PlayerHandling::%s(): ERROR: player not found: iTarget: %u!", __func__, iTarget);
+        return false;
+    }
+
+    auto& target = itTarget->second;
+
+    if (!canPlayerPutBountyOnPlayer(target, sender))
+    {
+        getConsole().EOLn(
+            "PlayerHandling::%s(): player %u cannot put bounty on: %u!", __func__, sender.getServerSideConnectionHandle(), iTarget);
+        return false;
+    }
+
+    const int nBounty = static_cast<int>(lroundf(nAmount * 0.9f));
+
+    // TODO: put bounty for target!
+
+    getConsole().EOLn(
+        "PlayerHandling::%s(): player %u put %d USD bounty on: %u, for %d USD!",
+        __func__, sender.getServerSideConnectionHandle(), nBounty, iTarget, nAmount);
+
+    // sender's money is decreased in the caller function
+    return true;
 }
 
-bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceBuyFragReq()
+/**
+* @return True if all checks passed and buyer got a frag, false otherwise.
+*/
+bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceBuyFragReq(
+    Player& buyer)
 {
-    return false;
+    buyer.getFrags()++;
+
+    getConsole().EOLn(
+        "PlayerHandling::%s(): player %u bought a frag!", __func__, buyer.getServerSideConnectionHandle());
+
+    // buyer's money is decreased in the caller function
+    return true;
 }
 
 void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
@@ -728,7 +811,7 @@ void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
         return;
     }
 
-    if (nPrice < 0)
+    if (nPrice <= 0)
     {
         getConsole().EOLn(
             "PlayerHandling::%s(): connHandleServerSide: %u, name: %s, action: %d, price is INVALID: %d!",
@@ -749,13 +832,13 @@ void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
     switch (eSelectedAction)
     {
     case GUI::BuyMenuServiceAction::SendMoney:
-        bSuccess = handlePlayerFinancialServiceSendMoneyReq(msg);
+        bSuccess = handlePlayerFinancialServiceSendMoneyReq(player, nPrice, msg.m_optData2.m_nValue);
         break;
     case GUI::BuyMenuServiceAction::PutBounty:
-        bSuccess = handlePlayerFinancialServicePutBountyReq(msg);
+        bSuccess = handlePlayerFinancialServicePutBountyReq(player, nPrice, msg.m_optData2.m_nValue);
         break;
     case GUI::BuyMenuServiceAction::BuyFrag:
-        bSuccess = handlePlayerFinancialServiceBuyFragReq();
+        bSuccess = handlePlayerFinancialServiceBuyFragReq(player);
         break;
     default:
         getConsole().EOLn("PlayerHandling::%s(): ERROR: unhandled action: %d!", __func__, iSelectedAction);
@@ -771,7 +854,7 @@ void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
     player.getFiatMoney() -= static_cast<float>(nPrice);
 
     getConsole().EOLn(
-        "PlayerHandling::%s(): connHandleServerSide: %u, name: %s, action: %d, bought for %d USD!",
+        "PlayerHandling::%s(): connHandleServerSide: %u, name: %s, action: %d, executed for %d USD!",
         __func__, player.getServerSideConnectionHandle(), player.getName().c_str(), iSelectedAction, nPrice);
 
 } // handlePlayerFinancialServiceReq()

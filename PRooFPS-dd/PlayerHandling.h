@@ -143,10 +143,15 @@ namespace proofps_dd
             PGEcfgProfiles& cfgProfiles,
             WeaponHandling& wpnHandling);
         bool handlePlayerFinancialServiceSendMoneyReq(
-            const proofps_dd::MsgUserInGameMenuCmd& msg);
+            Player& sender,
+            const int& nAmount,
+            const int& iRecipientConnHandleServerside);
         bool handlePlayerFinancialServicePutBountyReq(
-            const proofps_dd::MsgUserInGameMenuCmd& msg);
-        bool handlePlayerFinancialServiceBuyFragReq();
+            Player& sender,
+            const int& nAmount,
+            const int& iTargetConnHandleServerside);
+        bool handlePlayerFinancialServiceBuyFragReq(
+            Player& buyer);
         void handlePlayerFinancialServiceReq(
             Player& player,
             const int& iSelectedAction,
