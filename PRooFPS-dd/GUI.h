@@ -489,7 +489,7 @@ namespace proofps_dd
             const BuyMenuServiceAction& eSelectedAction,
             const int& nPrice);
         static bool processBuyMenuServicesPageBuyFrag(
-            pge_network::PgePacket& pktUserInGameMenuCmd);
+            const BuyMenuServiceAction& eSelectedAction);
         static bool processBuyMenuServicesPageSelectedAction(
             const BuyMenuServiceAction& eSelectedAction, proofps_dd::Player& currentPlayer);
         static void drawInGameBuyMenuFinancialServicesPage(

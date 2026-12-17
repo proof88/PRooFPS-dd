@@ -3781,11 +3781,11 @@ void proofps_dd::GUI::drawBuyMenuServicesPagePutBountyRows(
 
 void proofps_dd::GUI::drawBuyMenuServicesPageBuyFragRows(
     const float& fBeginPosX,
-    const float& fBtnWidth,
+    const float& /*fBtnWidth*/,
     const float& fBtnHeight,
-    const float& fWindowWidth,
+    const float& /*fWindowWidth*/,
     BuyMenuServiceAction& eServiceAction,
-    const Player& currentPlayer)
+    const Player& /*currentPlayer*/)
 {
     drawText(fBeginPosX, ImGui::GetCursorPosY(), "Buy Frag");
 
@@ -3943,7 +3943,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSendMoneyOrPutBounty(
 } // processBuyMenuServicesPageSendMoneyOrPutBounty()
 
 bool proofps_dd::GUI::processBuyMenuServicesPageBuyFrag(
-    pge_network::PgePacket& pktUserInGameMenuCmd)
+    const BuyMenuServiceAction& eSelectedAction)
 {
     assert(eSelectedAction == BuyMenuServiceAction::BuyFrag);
     
@@ -4013,7 +4013,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
         bSuccess = processBuyMenuServicesPageSendMoneyOrPutBounty(pktUserInGameMenuCmd, eSelectedAction, nPrice);
         break;
     case BuyMenuServiceAction::BuyFrag:
-        bSuccess = processBuyMenuServicesPageBuyFrag(pktUserInGameMenuCmd);
+        bSuccess = processBuyMenuServicesPageBuyFrag(eSelectedAction);
         break;
     default:
         getConsole().EOLn("GUI::%s(): ERROR: unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));

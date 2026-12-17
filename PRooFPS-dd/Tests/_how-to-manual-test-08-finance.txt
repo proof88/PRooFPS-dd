@@ -83,7 +83,7 @@
  - In general: player's fiat money can go negative without negative limit.
    There is no positive limit either.
 
- - With a client connected to the server, open Buy menu on client-side, then test the client
+ - With a client connected to the server, open Buy menu Buy page on client-side, then test the client
    does not crash when:
    - map change instructed by the server instance, then open Buy menu again on client side,
    - disconnect then reconnect from/to the server, then open Buy menu again on client side.
@@ -114,15 +114,22 @@
    - for the Put Bounty function: the player shall be able to put bounty on active (not in Spectator Mode)
      enemies only who do not yet have bounty on their head.
      Note: a dead enemy still assigned to a team and in spectating state is still considered active.
-      - The targeted enemy shall be marked as having bounty: in the minimap and also its player object so other
-        players can clearly see who has bounty on their head.
+      - The targeted enemy shall be marked as having bounty: in the Minimap and also its player object so other
+        players can clearly see who has bounty on their head (hovering the X-Hair on the target shall also show
+        amount of bounty but only if it is non-zero).
       - A textual notification shall appear in the Server notifications list to all players about the fact of
         the put bounty. The targeted player shall also receive specific message about bounty on their head.
       - If the targeted player is killed by someone (not died by falling or suicide) then the killer shall receive the
         90% of the money that is not bigger than the available money. The killer can be the same person who put
         the bounty on the enemy.
+      - If the targeted player dies without being killed by the enemy, shall still lose bounty on their head,
+        without awarding any player and the bounty is not refunded.
       - If the targeted player is disconnected from the server with a bounty still on their head then the money
         is awarded to nobody and not refunded.
+      - If the targeted player goes to Spectator Mode with still a bounty on their head, they shall lose the
+        bounty (which is acceptable since their death count increases by 1 anyway due to toggling Spectator Mode).
+      - Bounties on alive players persist across new rounds in the same game session.
+      - Server Restart clears bounties for all players.
    - for the Buy Frag function: straightforward, like buying an item for money, without limit.
 
  - Financial Services page/menu Negative tests: if the Market is open, the player can open the Buy menu's
@@ -144,3 +151,8 @@
      - cannot buy when the displayed price is more than the player's available fiat money.
    - in above cases, a sheep sound shall be played upon clicking on the item or pressing the
      associated key on the keyboard, and the Financial Services menu/page shall stay open.
+
+- With a client connected to the server, open Buy menu Financial Services page on client-side, then test the client
+   does not crash when:
+   - map change instructed by the server instance, then open Buy menu Financial Services again on client side,
+   - disconnect then reconnect from/to the server, then open Buy menu Financial Services again on client side.

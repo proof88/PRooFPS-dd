@@ -241,8 +241,11 @@ namespace proofps_dd
 
         PgeOldNewValue<float>& getFiatMoney();
         const PgeOldNewValue<float>& getFiatMoney() const;
-
         void resetFiatMoney();
+
+        PgeOldNewValue<int>& getBounty();
+        const PgeOldNewValue<int>& getBounty() const;
+        void resetBounty();
 
         bool& getRespawnFlag();
         void respawn(bool bMe, const Weapon& wpnDefaultAvailable, bool bServer);
@@ -430,7 +433,8 @@ namespace proofps_dd
             OvInvulnerability,
             OvJumpInput,
             OvCurrentInventoryItemPower,
-            OvFiatMoney
+            OvFiatMoney,
+            OvBounty
         };
 
         static const std::map<MapItemType, std::string> m_mapItemTypeToWeaponFilename;
@@ -512,7 +516,8 @@ namespace proofps_dd
                     Continuous op. */
                 {OldNewValueName::OvJumpInput,                 PgeOldNewValue<bool>(false)},
                 {OldNewValueName::OvCurrentInventoryItemPower, PgeOldNewValue<float>(0.f)},
-                {OldNewValueName::OvFiatMoney,                 PgeOldNewValue<TPureFloat>(0.f)}
+                {OldNewValueName::OvFiatMoney,                 PgeOldNewValue<TPureFloat>(0.f)},
+                {OldNewValueName::OvBounty,                    PgeOldNewValue<int>(0)}
         };
 
         /** Which team this player belongs to.

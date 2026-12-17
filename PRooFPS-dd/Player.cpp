@@ -661,6 +661,7 @@ void proofps_dd::Player::die(bool bMe, bool bServer)
         //getConsole().OLn("PRooFPSddPGE::%s(): other player died!", __func__);
     }
     setHealth(0);
+    resetBounty();
     setHasAntiGravityActive(false);
     setHasJetLax(false);
     getAttack() = false;
@@ -773,6 +774,23 @@ void proofps_dd::Player::resetFiatMoney()
     getFiatMoney() = GameMode::nSvRgmInitialFiatBudgetDef;
 }
 
+PgeOldNewValue<int>& proofps_dd::Player::getBounty()
+{
+    // m_vecOldNewValues.at() should not throw due to how m_vecOldNewValues is initialized in class
+    return std::get<PgeOldNewValue<int>>(m_vecOldNewValues.at(OldNewValueName::OvBounty));
+}
+
+const PgeOldNewValue<int>& proofps_dd::Player::getBounty() const
+{
+    // m_vecOldNewValues.at() should not throw due to how m_vecOldNewValues is initialized in class
+    return std::get<PgeOldNewValue<int>>(m_vecOldNewValues.at(OldNewValueName::OvBounty));
+}
+
+void proofps_dd::Player::resetBounty()
+{
+    getBounty() = 0;
+}
+
 bool& proofps_dd::Player::getRespawnFlag()
 {
     return m_bRespawn;
@@ -799,6 +817,7 @@ void proofps_dd::Player::respawn(bool /*bMe*/, const Weapon& wpnDefaultAvailable
     forceDeactivateCurrentInventoryItem();
     setHasJetLax(false);
     setArmor(0);
+    resetBounty();
     for (auto pWpn : m_wpnMgr.getWeapons())
     {
         if (!pWpn)
@@ -2805,6 +2824,7 @@ void proofps_dd::Player::handleToggleSpectatorMode()
         // so as a workaround for players who enter and exit spectator mode, zero these stuff right when entering spectator mode!
         setArmor(0);
         setHealth(0);
+        resetBounty();
     }
 
     pge_network::PgePacket pktPlayerEvent;

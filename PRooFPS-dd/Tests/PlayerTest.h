@@ -362,6 +362,8 @@ private:
             assertEquals(0u, player.getTeamId(), "team id") &
             assertFalse(player.getFiatMoney().isDirty(), "old fiat money") &
             assertEquals(0.f, player.getFiatMoney(), "fiat money") &
+            assertFalse(player.getBounty().isDirty(), "old bounty") &
+            assertEquals(0.f, player.getBounty(), "bounty") &
             assertEquals(0, player.getWeaponManager().getTimeLastWeaponSwitch().time_since_epoch().count(), "time last wpn switch") &
             assertTrue(player.canFall(), "can fall") &
             assertTrue(player.isFalling(), "is falling") &
@@ -785,6 +787,15 @@ private:
         player.clearNetDirty();
         b &= assertFalse(player.isNetDirty(), "net dirty M 3");
 
+        player.getBounty().set(3000);
+        b &= assertTrue(player.isDirty(), "dirty N 1");
+        b &= assertFalse(player.isNetDirty(), "net dirty N 1");
+        player.updateOldValues();
+        b &= assertFalse(player.isDirty(), "dirty N 2");
+        b &= assertTrue(player.isNetDirty(), "net dirty N 2");
+        player.clearNetDirty();
+        b &= assertFalse(player.isNetDirty(), "net dirty N 3");
+
         return b;
     }
 
@@ -1026,6 +1037,7 @@ private:
         player.setJumpAllowed(true); // jump() has set it to false, but we forcing it now back to true and expect it to be reset by die()
         player.setWillSomersaultInNextTick(true); // this should be also reset by die()
         bool b = assertTrue(player.isSomersaulting(), "somersaulting 0");
+        player.getBounty() = 3000; // shall be reset
 
         player.die(true, bServer);
 
@@ -1046,7 +1058,8 @@ private:
             assertFalse(playerConst.getWeaponManager().getCurrentWeapon()->getObject3D().isRenderingAllowed(), "wpn object visible 1") &
             assertEquals(1, playerConst.getDeaths(), "deaths 1") /* server increases it */ &
             assertEquals(0, playerConst.getDeaths().getOld(), "old deaths 1"),
-            assertEquals(100.f, player.getFiatMoney(), "fiat money 1")) != 0;
+            assertEquals(100.f, player.getFiatMoney(), "fiat money 1") &
+            assertEquals(0, playerConst.getBounty(), "bounty 1")) != 0;
 
         // now we just testing for getTimeDied()
         player.setHealth(100);
@@ -1160,6 +1173,7 @@ private:
         player.updateOldValues();
 
         player.getFiatMoney().set(100.f); // shall stay unchanged
+        player.getBounty() = 3000; // shall be reset
 
         // TODO: maybe we should also check for object height
         player.getWantToStandup() = false;
@@ -1189,7 +1203,8 @@ private:
             assertEquals(0.f, player.getGravity(), "gravity") &
             assertEquals(proofps_dd::Strafe::NONE, player.getPreviousActualStrafe(), "prev actual strafe") &
             assertEquals(0, playerConst.getArmor(), "armor") &
-            assertEquals(100.f, player.getFiatMoney(), "fiat money")) != 0;
+            assertEquals(100.f, player.getFiatMoney(), "fiat money") &
+            assertEquals(0, playerConst.getBounty(), "bounty 1")) != 0;
     }
 
     bool test_set_invulnerability()
@@ -3371,6 +3386,22 @@ private:
                 static_cast<int>(std::truncf(player.getFiatMoney())),
                 "fiat money")
             ) != 0;
+    }
+
+    bool test_reset_bounty()
+    {
+        const pge_network::PgeNetworkConnectionHandle connHandleExpected = static_cast<pge_network::PgeNetworkConnectionHandle>(12345);
+        const std::string sIpAddr = "192.168.1.12";
+
+        proofps_dd::Player player(m_audio, m_cfgProfiles, m_bullets, m_itemPickupEvents, m_inventoryChangeEvents, m_ammoChangeEvents, *m_engine, m_network, connHandleExpected, sIpAddr);
+
+        player.getBounty() = 3000;
+        player.getBounty().commit();
+        player.resetBounty();
+
+        return (
+            assertTrue(player.getBounty().isDirty(), "bounty dirty") &
+            assertEquals(0, player.getBounty(), "bounty")) != 0;
     }
 
 };
