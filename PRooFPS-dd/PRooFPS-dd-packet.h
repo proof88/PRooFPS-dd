@@ -735,7 +735,8 @@ namespace proofps_dd
             unsigned int nShotsFired,
             bool bInvulnerability,
             float fCurrentInventoryItemPower,
-            float fFiatMoney)
+            float fFiatMoney,
+            int nBounty)
         {
             // although preparePktMsgAppFill() does runtime check, we should fail already at compile-time if msg is too big!
             static_assert(sizeof(MsgUserUpdateFromServer) <= pge_network::MsgApp::nMaxMessageLengthBytes, "msg size");
@@ -775,6 +776,7 @@ namespace proofps_dd
             msgUserCmdUpdate.m_bInvulnerability = bInvulnerability;
             msgUserCmdUpdate.m_fCurrentInventoryItemPower = fCurrentInventoryItemPower;
             msgUserCmdUpdate.m_fFiatMoney = fFiatMoney;
+            msgUserCmdUpdate.m_nBounty = nBounty;
             return true;
         }
 
@@ -799,6 +801,7 @@ namespace proofps_dd
         bool m_bInvulnerability;
         float m_fCurrentInventoryItemPower;  // e.g. jetlax. Makes sense to include it here since usually it changes with player's position.
         float m_fFiatMoney;
+        int m_nBounty;
     };  // struct MsgUserUpdateFromServer
     static_assert(std::is_trivial_v<MsgUserUpdateFromServer>);
     static_assert(std::is_trivially_copyable_v<MsgUserUpdateFromServer>);

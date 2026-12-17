@@ -658,15 +658,17 @@ void proofps_dd::WeaponHandling::serverUpdateBulletsAndHandleHittingWallsAndPlay
                             if (playerConst.getHealth() == 0)
                             {
                                 const pge_network::PgeNetworkConnectionHandle nKillerConnHandleServerSide = itShooter->first;
-                                if (shallShooterFragsDecreasedDueToFriendlyFireIfItIsFriendlyFire(playerConst, itShooter->second))
+                                if (shallDecreaseShooterFragsDueToFriendlyFireIfItIsFriendlyFire(playerConst, itShooter->second))
                                 {
                                     --itShooter->second.getFrags();
                                     itShooter->second.getFiatMoney() -= static_cast<float>(m_config.getPenaltyForTeamKill());
+                                    // bounty is NOT awarded for Tk-ing!
                                 }
                                 else
                                 {
                                     ++itShooter->second.getFrags();
                                     itShooter->second.getFiatMoney() += static_cast<float>(m_config.getRewardForEnemyKill());
+                                    itShooter->second.getFiatMoney() += static_cast<float>(player.getBounty()); // bounty is reset later in player.die()
                                 }
                                 if (!gameMode.updatePlayer(itShooter->second, m_pge.getNetwork()))
                                 {
@@ -1904,15 +1906,17 @@ proofps_dd::Explosion& proofps_dd::WeaponHandling::createExplosionServer(
                     }
                     else
                     {
-                        if (shallShooterFragsDecreasedDueToFriendlyFireIfItIsFriendlyFire(playerConst, itShooter->second))
+                        if (shallDecreaseShooterFragsDueToFriendlyFireIfItIsFriendlyFire(playerConst, itShooter->second))
                         {
                             --itShooter->second.getFrags();
                             itShooter->second.getFiatMoney() -= static_cast<float>(m_config.getPenaltyForTeamKill());
+                            // bounty is NOT awarded for Tk-ing!
                         }
                         else
                         {
                             ++itShooter->second.getFrags();
                             itShooter->second.getFiatMoney() += static_cast<float>(m_config.getRewardForEnemyKill());
+                            itShooter->second.getFiatMoney() += static_cast<float>(playerConst.getBounty()); // bounty is reset later in player.die()
                         }
                     }
                     //getConsole().OLn("WeaponHandling::%s(): Player %s has been killed by %s, who now has %d frags!",
@@ -2177,7 +2181,7 @@ bool proofps_dd::WeaponHandling::canBulletHitPerFriendlyFireConfig(
     return canBulletHitPerFriendlyFireConfig(itPlayerHit->second, itShooter);
 }
 
-bool proofps_dd::WeaponHandling::shallShooterFragsDecreasedDueToFriendlyFireIfItIsFriendlyFire(const Player& playerHit, const Player& playerShooter) const
+bool proofps_dd::WeaponHandling::shallDecreaseShooterFragsDueToFriendlyFireIfItIsFriendlyFire(const Player& playerHit, const Player& playerShooter) const
 {
     return GameMode::getGameMode()->isTeamBasedGame() &&
         (playerHit.getTeamId() == playerShooter.getTeamId()) && m_config.getFriendlyFire();

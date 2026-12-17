@@ -202,10 +202,25 @@ void proofps_dd::Minimap::draw()
         fPlayerRectTopLeft2D.y = std::min(fPlayerRectTopLeft2D.y, nMinimapPosTop + minimapSize.y - 1);
 
         const auto clrPlayerRectBgU32 = ImGui::GetColorU32(getImVec4fromPureColor(TeamDeathMatchMode::getTeamColor(player.getTeamId())));
-        dl->AddRectFilled(
-            fPlayerRectTopLeft2D,
-            ImVec2(fPlayerRectTopLeft2D.x + 2, fPlayerRectTopLeft2D.y + 2),
-            clrPlayerRectBgU32);
+        if (player.getBounty() > 0)
+        {
+            static constexpr float nLineHorizontalSize = 4.f;
+            dl->AddLine(
+                fPlayerRectTopLeft2D,
+                ImVec2(fPlayerRectTopLeft2D.x + nLineHorizontalSize, fPlayerRectTopLeft2D.y + nLineHorizontalSize + 1) /* bottom right */,
+                clrPlayerRectBgU32);
+            dl->AddLine(
+                ImVec2(fPlayerRectTopLeft2D.x + nLineHorizontalSize, fPlayerRectTopLeft2D.y - 1) /* top right */,
+                ImVec2(fPlayerRectTopLeft2D.x, fPlayerRectTopLeft2D.y + nLineHorizontalSize) /* bottom left */,
+                clrPlayerRectBgU32);
+        }
+        else
+        {
+            dl->AddRectFilled(
+                fPlayerRectTopLeft2D,
+                ImVec2(fPlayerRectTopLeft2D.x + 2, fPlayerRectTopLeft2D.y + 2),
+                clrPlayerRectBgU32);
+        }
     }
 
     // finally draw the border of the minimap, it is last to make sure it is overdrawing everything else on the edges of the minimap rect

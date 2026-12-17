@@ -4572,6 +4572,29 @@ void proofps_dd::GUI::drawCurrentPlayerInfo(const proofps_dd::Player& player)
             updatePlayerInventoryChangeEvents();
         }
     }
+
+    if (pPlayer->getBounty() > 0)
+    {
+        ImGui::PushStyleColor(
+            ImGuiCol_Text,
+            ImVec4(1.0f, 0.0f, 0.0f, 1.0f)
+        );
+
+        const int nBounty = pPlayer->getBounty();
+        static int nBountyPrevious = 0;
+        static std::string sBounty = "Bounty Warning: $ ######### !";
+        if (nBounty != nBountyPrevious)
+        {
+            nBountyPrevious = nBounty;
+            sBounty = "Bounty Warning: $ " + std::to_string(nBounty) + " !";
+        }
+        drawTextHighlighted(
+            10,
+            ImGui::GetCursorPos().y - 2 * fYdiffBetweenRows,
+            sBounty);
+
+        ImGui::PopStyleColor();
+    }
 }
 
 /**

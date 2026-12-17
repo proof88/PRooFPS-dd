@@ -119,6 +119,8 @@
         amount of bounty but only if it is non-zero).
       - A textual notification shall appear in the Server notifications list to all players about the fact of
         the put bounty. The targeted player shall also receive specific message about bounty on their head.
+      - A permanent Bounty Warning text in red will appear on the target player's HUD as long as they have bounty
+        placed on their head. This shall be also visible when this player is being spectated by other player.
       - If the targeted player is killed by someone (not died by falling or suicide) then the killer shall receive the
         90% of the money that is not bigger than the available money. The killer can be the same person who put
         the bounty on the enemy.

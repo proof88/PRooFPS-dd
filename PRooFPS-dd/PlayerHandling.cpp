@@ -71,7 +71,8 @@ bool proofps_dd::PlayerHandling::canPlayerPutBountyOnPlayer(
     return !target.getName().empty() &&
         !target.isInSpectatorMode() &&
         (target.getServerSideConnectionHandle() != sender.getServerSideConnectionHandle()) &&
-        (target.getTeamId() != sender.getTeamId());
+        (target.getTeamId() != sender.getTeamId()) &&
+        (target.getBounty() == 0);
 }
 
 proofps_dd::PlayerHandling::PlayerHandling(
@@ -706,7 +707,7 @@ bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceSendMoneyReq(
 
     // sender's money is decreased in the caller function
     return true;
-}
+} // handlePlayerFinancialServiceSendMoneyReq()
 
 /**
 * @return True if all checks passed and bounty has been put on the target player, false otherwise.
@@ -740,8 +741,7 @@ bool proofps_dd::PlayerHandling::handlePlayerFinancialServicePutBountyReq(
     }
 
     const int nBounty = static_cast<int>(lroundf(nAmount * 0.9f));
-
-    // TODO: put bounty for target!
+    target.getBounty() = nBounty;
 
     getConsole().EOLn(
         "PlayerHandling::%s(): player %u put %d USD bounty on: %u, for %d USD!",
@@ -749,7 +749,7 @@ bool proofps_dd::PlayerHandling::handlePlayerFinancialServicePutBountyReq(
 
     // sender's money is decreased in the caller function
     return true;
-}
+} // handlePlayerFinancialServicePutBountyReq()
 
 /**
 * @return True if all checks passed and buyer got a frag, false otherwise.
@@ -952,7 +952,8 @@ bool proofps_dd::PlayerHandling::handleUserConnected(
                     0 /* nShotsFiredCount */,
                     false /* bInvulnerability */,
                     0.f /* fCurrentInventoryItemPower */,
-                    0.f /* fFiatMoney, deferred to PRooFPSddPGE::handleUserSetupFromServer() */))
+                    0.f /* fFiatMoney, deferred to PRooFPSddPGE::handleUserSetupFromServer() */,
+                    0 /* nBounty */))
                 {
                     // server injects this msg to self so resources for player will be allocated upon processing these
                     m_pge.getNetwork().getServer().send(newPktSetup);
@@ -1045,7 +1046,8 @@ bool proofps_dd::PlayerHandling::handleUserConnected(
             0 /* nShotsFiredCount */,
             true /* invulnerable by default */,
             0.f /* fCurrentInventoryItemPower */,
-            0.f /* fFiatMoney, deferred to PRooFPSddPGE::handleUserSetupFromServer() */))
+            0.f /* fFiatMoney, deferred to PRooFPSddPGE::handleUserSetupFromServer() */,
+            0 /* nBounty */))
         {
             getConsole().EOLn("PlayerHandling::%s(): initPkt() FAILED at line %d!", __func__, __LINE__);
             assert(false);
@@ -1515,7 +1517,8 @@ void proofps_dd::PlayerHandling::serverSendUserUpdates(
                 playerConst.getShotsFiredCount(),
                 playerConst.getInvulnerability(),
                 playerConst.getCurrentInventoryItemPower(),
-                playerConst.getFiatMoney()))
+                playerConst.getFiatMoney(),
+                playerConst.getBounty()))
             {
                 player.clearNetDirty();
 
@@ -1676,6 +1679,7 @@ bool proofps_dd::PlayerHandling::handleUserUpdateFromServer(
         player.getShotsFiredCount() = msg.m_nShotsFired;
         player.setCurrentInventoryItemPower(msg.m_fCurrentInventoryItemPower);
         player.getFiatMoney() = msg.m_fFiatMoney;
+        player.getBounty() = msg.m_nBounty;
 
         //getConsole().EOLn("PlayerHandling::%s(): rcvd health: %d, health: %d, old health: %d",
         //    __func__, msg.m_nHealth, std::as_const(player).getHealth(), std::as_const(player).getHealth().getOld());
@@ -2067,6 +2071,7 @@ void proofps_dd::PlayerHandling::updatePlayersVisuals(
             {
                 m_gui.getXHair()->showIdText(
                     player.getName() +
+                    ((player.getBounty() > 0) ? (" | Bounty: $ " + std::to_string(player.getBounty())) : "") +
                     " | (" + std::to_string(std::as_const(player).getHealth().getNew()) + 
                     " / " + std::to_string(std::as_const(player).getArmor().getNew()) + ")",
                     GUI::getImVec4fromPureColor(TeamDeathMatchMode::getTeamColor(player.getTeamId()))

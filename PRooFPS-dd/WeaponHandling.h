@@ -255,7 +255,7 @@ namespace proofps_dd
         bool canBulletHitPerFriendlyFireConfig(
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itPlayerHit,
             const std::map<pge_network::PgeNetworkConnectionHandle, proofps_dd::Player>::iterator& itShooter) const;
-        bool shallShooterFragsDecreasedDueToFriendlyFireIfItIsFriendlyFire(
+        bool shallDecreaseShooterFragsDueToFriendlyFireIfItIsFriendlyFire(
             const Player& playerHit,
             const Player& playerShooter) const;
         bool sharedUpdateBouncingBullets(
