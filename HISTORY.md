@@ -3,7 +3,7 @@
 A compressed build for Windows is available for TODO.
 
 This version brings the following **NEW FEATURES**:
- - **Gameplay: Finance:** a new feature in Team Round Game mode enabling players to **collect money and buy their gear** instead of picking up from the map.
+ - **Gameplay: Finance:** a new feature in Team Round Game mode enabling players to **collect money and buy their gear** instead of picking up from the map.  
    Players start with a configurable amount of initial money.  
    They can **earn money by killing enemies and winning rounds**.  
    The **loser team also earns some compensation** to help keep up with the winning team.  
