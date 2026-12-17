@@ -3979,7 +3979,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
         // no-op
         break;
     default:
-        getConsole().EOLn("GUI::%s(): unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));
+        getConsole().EOLn("GUI::%s(): ERROR: unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));
         assert(false);
         return false;
     }
@@ -3998,7 +3998,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
     pge_network::PgePacket pktUserInGameMenuCmd;
     if (!initBuyMenuPkt(pktUserInGameMenuCmd, BuyMenuPage::Services))
     {
-        getConsole().EOLn("GUI::%s(): initPkt() FAILED at line %d!", __func__, __LINE__);
+        getConsole().EOLn("GUI::%s(): ERROR: initPkt() FAILED at line %d!", __func__, __LINE__);
         assert(false);
         return false;
     }
@@ -4016,7 +4016,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
         bSuccess = processBuyMenuServicesPageBuyFrag(pktUserInGameMenuCmd);
         break;
     default:
-        getConsole().EOLn("GUI::%s(): unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));
+        getConsole().EOLn("GUI::%s(): ERROR: unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));
         assert(false);
         return false;
     }

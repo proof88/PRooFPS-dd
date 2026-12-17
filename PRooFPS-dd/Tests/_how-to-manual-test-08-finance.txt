@@ -48,7 +48,8 @@
  - If the Market is open and player has the Buy menu open, it shall automatically close
    upon dieing.
 
- - Positive tests: if the Market is open, the player can open the Buy menu when alive, and:
+ - Buy Menu has multiple pages. Its first page is the Buy Page.
+   Buy Page Positive tests: if the Market is open, the player can open the Buy menu when alive, and:
    - can see all available items,
    - can buy items if item price is less or equal than the player's available fiat money and
      the text says the player can take more of that item.
@@ -65,7 +66,7 @@
        - "You can buy more." text shall be displayed.
    - Buy menu shall automatically close upon successfully buying an item.
 
- - Negative tests: if the Market is open, the player can open the Buy menu when alive, BUT:
+ - Buy Page Negative tests: if the Market is open, the player can open the Buy menu when alive, BUT:
    - cannot buy item if item price is bigger than the player's available fiat money;
    - cannot buy item if has enough fiat money BUT the player is full with the selected item, e.g.:
      - medkit with full HP ("You have enough." text shall be displayed),
@@ -102,3 +103,44 @@
      - 1400 after first lost round,
      - 1400 + 500 after 2 consecutively lost rounds,
      - 1400 + 2 x 500 after 3 consecutively lost rounds, etc.
+
+ - Buy Menu has multiple pages. Its second page is the Financial Services Page.
+   Financial Services Page Positive tests: if the Buy menu is open, then pressing 'B' again shall show
+   the Financial Services page/menu, and:
+   - for the Send Money function: the player shall be able to send money to active (not in Spectator Mode)
+     team mates only. Note: a dead team mate still assigned to a team and in spectating state is still considered active.
+      - The targeted team member shall receive the exact positive amount of money that is not bigger than
+        the available money.
+   - for the Put Bounty function: the player shall be able to put bounty on active (not in Spectator Mode)
+     enemies only who do not yet have bounty on their head.
+     Note: a dead enemy still assigned to a team and in spectating state is still considered active.
+      - The targeted enemy shall be marked as having bounty: in the minimap and also its player object so other
+        players can clearly see who has bounty on their head.
+      - A textual notification shall appear in the Server notifications list to all players about the fact of
+        the put bounty. The targeted player shall also receive specific message about bounty on their head.
+      - If the targeted player is killed by someone (not died by falling or suicide) then the killer shall receive the
+        90% of the money that is not bigger than the available money. The killer can be the same person who put
+        the bounty on the enemy.
+      - If the targeted player is disconnected from the server with a bounty still on their head then the money
+        is awarded to nobody and not refunded.
+   - for the Buy Frag function: straightforward, like buying an item for money, without limit.
+
+ - Financial Services page/menu Negative tests: if the Market is open, the player can open the Buy menu's
+   Financial Services page/menu when alive, BUT:
+   - for the Send Money function:
+     - cannot send negative amount of money,
+     - cannot send more than available money,
+     - cannot send to self,
+     - cannot send to any enemy,
+     - cannot send to any player who is in Spectator Mode.
+   - for the Put Bounty function:
+     - cannot put negative amount of money,
+     - cannot put more than available money,
+     - cannot put on self,
+     - cannot put on team mate,
+     - cannot put on any player who is in Spectator Mode,
+     - cannot put on enemies already having bounty on their head, as bounties cannot be stacked on the same player.
+   - for the Buy Frag function:
+     - cannot buy when the displayed price is more than the player's available fiat money.
+   - in above cases, a sheep sound shall be played upon clicking on the item or pressing the
+     associated key on the keyboard, and the Financial Services menu/page shall stay open.

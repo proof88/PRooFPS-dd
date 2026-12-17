@@ -668,11 +668,27 @@ void proofps_dd::PlayerHandling::handlePlayerBuyWpnReq(
 
 } // handlePlayerBuyWpnReq()
 
+bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceSendMoneyReq(const proofps_dd::MsgUserInGameMenuCmd& msg)
+{
+    return false;
+}
+
+bool proofps_dd::PlayerHandling::handlePlayerFinancialServicePutBountyReq(const proofps_dd::MsgUserInGameMenuCmd& msg)
+{
+    return false;
+}
+
+bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceBuyFragReq()
+{
+    return false;
+}
+
 void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
     Player& player,
     const int& iSelectedAction,
     const proofps_dd::Config& config,
-    PGEcfgProfiles& cfgProfiles)
+    PGEcfgProfiles& cfgProfiles,
+    const proofps_dd::MsgUserInGameMenuCmd& msg)
 {
     // both server and client come here
 
@@ -693,8 +709,24 @@ void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
         return;
     }
 
-    //const auto eSelectedAction = static_cast<GUI::BuyMenuServiceAction>(iSelectedAction);
-    const int nPrice = 0;
+    const GUI::BuyMenuServiceAction eSelectedAction = static_cast<GUI::BuyMenuServiceAction>(iSelectedAction);
+
+    int nPrice = 0;
+    switch (eSelectedAction)
+    {
+    case GUI::BuyMenuServiceAction::SendMoney:
+        nPrice = msg.m_optData3.m_nValue;
+        break;
+    case GUI::BuyMenuServiceAction::PutBounty:
+        nPrice = msg.m_optData3.m_nValue;
+        break;
+    case GUI::BuyMenuServiceAction::BuyFrag:
+        nPrice = config.getFragPrice();
+        break;
+    default:
+        getConsole().EOLn("PlayerHandling::%s(): unhandled action: %d!", __func__, iSelectedAction);
+        return;
+    }
 
     if (nPrice < 0)
     {
@@ -713,7 +745,28 @@ void proofps_dd::PlayerHandling::handlePlayerFinancialServiceReq(
         return;
     }
 
-    // TODO: add logic for selected action
+    bool bSuccess = false;
+    switch (eSelectedAction)
+    {
+    case GUI::BuyMenuServiceAction::SendMoney:
+        bSuccess = handlePlayerFinancialServiceSendMoneyReq(msg);
+        break;
+    case GUI::BuyMenuServiceAction::PutBounty:
+        bSuccess = handlePlayerFinancialServicePutBountyReq(msg);
+        break;
+    case GUI::BuyMenuServiceAction::BuyFrag:
+        bSuccess = handlePlayerFinancialServiceBuyFragReq();
+        break;
+    default:
+        getConsole().EOLn("PlayerHandling::%s(): ERROR: unhandled action: %d!", __func__, iSelectedAction);
+        return;
+    }
+
+    if (!bSuccess)
+    {
+        getConsole().EOLn("PlayerHandling::%s(): ERROR: service %d unavailable!", __func__, iSelectedAction);
+        return;
+    }
 
     player.getFiatMoney() -= static_cast<float>(nPrice);
 
@@ -1861,7 +1914,7 @@ bool proofps_dd::PlayerHandling::serverHandleUserInGameMenuCmd(
             break;
         case static_cast<int>(GUI::BuyMenuPage::Services):
             handlePlayerFinancialServiceReq(
-                player, msg.m_optData1.m_nValue, config, cfgProfiles);
+                player, msg.m_optData1.m_nValue, config, cfgProfiles, msg);
             break;
         default:
             getConsole().EOLn(

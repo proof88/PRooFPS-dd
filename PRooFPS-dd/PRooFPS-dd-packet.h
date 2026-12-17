@@ -1256,12 +1256,34 @@ namespace proofps_dd
             msgUserInGameMenuCmd.m_optData1 = iSelectedBuyMenuItem;
         }
 
+        /**
+        * @return The server-side connection handle of the recipient player selected in the Buy menu's Services page.
+        *         Shall be a non-negative value.
+        */
+        static int getBuyMenuServiceRecipient(const pge_network::PgePacket& pkt)
+        {
+            // TODO: later we should offset pMsgApp because other messages might be already inside this pkt!
+            const proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<const proofps_dd::MsgUserInGameMenuCmd>(pkt);
+            return msgUserInGameMenuCmd.m_optData2.m_nValue;
+        }
+
         static void setBuyMenuServiceRecipient(pge_network::PgePacket& pkt, const int& iRecipientServerSideConnHandle)
         {
             // TODO: later we should offset pMsgApp because other messages might be already inside this pkt!
             proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<proofps_dd::MsgUserInGameMenuCmd>(pkt);
             assert(msgUserInGameMenuCmd.m_iInGameSubMenu != 0); // crash in debug: set submenu first!
             msgUserInGameMenuCmd.m_optData2 = iRecipientServerSideConnHandle;
+        }
+
+        /**
+        * @return The amount of fiat money set in the Buy menu's Services page (e.g. money to send, bounty put, etc.).
+        *         Shall be a positive value.
+        */
+        static int getBuyMenuServiceAmount(const pge_network::PgePacket& pkt)
+        {
+            // TODO: later we should offset pMsgApp because other messages might be already inside this pkt!
+            const proofps_dd::MsgUserInGameMenuCmd& msgUserInGameMenuCmd = pge_network::PgePacket::getMsgAppDataFromPkt<const proofps_dd::MsgUserInGameMenuCmd>(pkt);
+            return msgUserInGameMenuCmd.m_optData3.m_nValue;
         }
 
         static void setBuyMenuServiceAmount(pge_network::PgePacket& pkt, const int& nPrice)

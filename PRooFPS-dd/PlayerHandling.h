@@ -142,11 +142,17 @@ namespace proofps_dd
             const proofps_dd::Config& config,
             PGEcfgProfiles& cfgProfiles,
             WeaponHandling& wpnHandling);
+        bool handlePlayerFinancialServiceSendMoneyReq(
+            const proofps_dd::MsgUserInGameMenuCmd& msg);
+        bool handlePlayerFinancialServicePutBountyReq(
+            const proofps_dd::MsgUserInGameMenuCmd& msg);
+        bool handlePlayerFinancialServiceBuyFragReq();
         void handlePlayerFinancialServiceReq(
             Player& player,
             const int& iSelectedAction,
             const proofps_dd::Config& config,
-            PGEcfgProfiles& /*cfgProfiles*/);
+            PGEcfgProfiles& /*cfgProfiles*/,
+            const proofps_dd::MsgUserInGameMenuCmd& msg);
         void handleExplosionMultiKill(
             int nPlayersDiedByExplosion);
         void writePlayerList();
