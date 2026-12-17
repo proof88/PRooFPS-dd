@@ -675,15 +675,9 @@ void proofps_dd::PlayerHandling::handlePlayerBuyWpnReq(
 bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceSendMoneyReq(
     Player& sender,
     const int& nAmount,
-    const int& iRecipientConnHandleServerside)
+    const int& iTargetConnHandleServersideAsInt)
 {
-    if (iRecipientConnHandleServerside < 0)
-    {
-        getConsole().EOLn("PlayerHandling::%s(): ERROR: INVALID iRecipientConnHandleServerside: %d!", __func__, iRecipientConnHandleServerside);
-        return false;
-    }
-
-    const auto iRecipient = static_cast<pge_network::PgeNetworkConnectionHandle>(iRecipientConnHandleServerside);
+    const auto iRecipient = static_cast<pge_network::PgeNetworkConnectionHandle>(iTargetConnHandleServersideAsInt);
     const auto itRecipient = m_mapPlayers.find(iRecipient);
     if (m_mapPlayers.end() == itRecipient)
     {

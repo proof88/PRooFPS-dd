@@ -145,7 +145,7 @@ namespace proofps_dd
         bool handlePlayerFinancialServiceSendMoneyReq(
             Player& sender,
             const int& nAmount,
-            const int& iRecipientConnHandleServerside);
+            const int& iTargetConnHandleServersideAsInt);
         bool handlePlayerFinancialServicePutBountyReq(
             Player& sender,
             const int& nAmount,

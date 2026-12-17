@@ -3455,10 +3455,10 @@ bool proofps_dd::GUI::processBuyMenuBuyPageSelectedItemType(
     assert(m_pConfig);
     assert(m_pPlayerHandling);
     const int nPrice = m_pPlayerHandling->getItemPriceForPlayer(player, pWpnToBuy, eSelectedMapItemType, *m_pConfig);
+    assert(m_pPge);
+    assert(m_pSounds);
     if ((player.getFiatMoney() < nPrice) || (nPrice < 0))
     {
-        assert(m_pPge);
-        assert(m_pSounds);
         m_pPge->getAudio().playSound(m_pSounds->m_sndBuyMenuItemUnavailable);
         getConsole().EOLn("GUI::%s(): insufficient funds for item: %d, or invalid price: %d!", __func__, eBuyingItemType, nPrice);
         return false;
@@ -3468,6 +3468,7 @@ bool proofps_dd::GUI::processBuyMenuBuyPageSelectedItemType(
     {
         getConsole().EOLn(
             "GUI::%s(): mapItemType: %d, cannot take!", __func__, eSelectedMapItemType);
+        m_pPge->getAudio().playSound(m_pSounds->m_sndBuyMenuItemUnavailable);
         return false;
     }
 
@@ -3992,10 +3993,10 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
         return false;
     }
 
+    assert(m_pPge);
+    assert(m_pSounds);
     if ((currentPlayer.getFiatMoney() < nPrice) || (nPrice <= 0))
     {
-        assert(m_pPge);
-        assert(m_pSounds);
         m_pPge->getAudio().playSound(m_pSounds->m_sndBuyMenuItemUnavailable);
         getConsole().EOLn(
             "GUI::%s(): insufficient funds for action: %d, or invalid price: %d!",
@@ -4032,6 +4033,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
     if (!bSuccess)
     {
         getConsole().EOLn("GUI::%s(): ERROR: service %d unavailable!", __func__, static_cast<int>(eSelectedAction));
+        m_pPge->getAudio().playSound(m_pSounds->m_sndBuyMenuItemUnavailable);
         return false;
     }
 

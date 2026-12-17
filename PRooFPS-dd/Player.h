@@ -241,7 +241,7 @@ namespace proofps_dd
 
         PgeOldNewValue<float>& getFiatMoney();
         const PgeOldNewValue<float>& getFiatMoney() const;
-        void resetFiatMoney();
+        void resetFiatMoney(const proofps_dd::Config& config);
 
         PgeOldNewValue<int>& getBounty();
         const PgeOldNewValue<int>& getBounty() const;

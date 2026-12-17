@@ -769,9 +769,9 @@ const PgeOldNewValue<float>& proofps_dd::Player::getFiatMoney() const
     return std::get<PgeOldNewValue<float>>(m_vecOldNewValues.at(OldNewValueName::OvFiatMoney));
 }
 
-void proofps_dd::Player::resetFiatMoney()
+void proofps_dd::Player::resetFiatMoney(const proofps_dd::Config& config)
 {
-    getFiatMoney() = GameMode::nSvRgmInitialFiatBudgetDef;
+    getFiatMoney() = static_cast<float>(config.getPlayerInitialFiatBudget());
 }
 
 PgeOldNewValue<int>& proofps_dd::Player::getBounty()
