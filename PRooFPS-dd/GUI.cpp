@@ -3976,7 +3976,7 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSelectedAction(
         nPrice = m_nAmountForPutBounty;
         break;
     case BuyMenuServiceAction::BuyFrag:
-        nPrice = 1; // just to let it thru the condition below, but we dont care anyway
+        nPrice = m_pConfig->getFragPrice(); // just to let it thru the condition below, but we dont care anyway
         break;
     default:
         getConsole().EOLn("GUI::%s(): ERROR: unhandled action: %d!", __func__, static_cast<int>(eSelectedAction));
