@@ -4,12 +4,14 @@ A compressed build for Windows is available for TODO.
 
 This version brings the following **NEW FEATURES**:
  - **Gameplay: Finance:** a new feature in Team Round Game mode enabling players to **collect money and buy their gear** instead of picking up from the map.
-   Players start with a configurable amount of initial money.
+   Players start with a configurable amount of initial money.  
    They can **earn money by killing enemies and winning rounds**.  
-   The **loser team also earns some compensation** to help keep up with the winning team.
+   The **loser team also earns some compensation** to help keep up with the winning team.  
    Consecutively losing rounds increase the amount of such compensation.  
-   Team-killing (killing team mate) results in immediate money penalty.
-   Players can buy their gear using the **'B' key to open the Buy menu**.  
+   Team-killing (killing team mate) results in immediate money penalty.  
+   Players can buy their gear using the **'B' key to open the Buy menu**.
+   Pressing the 'B' key again will show **Financial Services** such as:
+   Send Money, Put Bounty and Buy Frag.  
    **Market Open Duration:** the market opens at the beginning of each round and closes after a configured amount of time.  
    The Buy menu is not available when the market closes. Configuring 0 results in the market staying always open.  
    **Pickupable Items Present:** when Finance is enabled, the game does not load the pickupable items by default, but if needed for any reason, can be still enabled in Server configuration.
