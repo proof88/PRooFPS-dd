@@ -715,15 +715,9 @@ bool proofps_dd::PlayerHandling::handlePlayerFinancialServiceSendMoneyReq(
 bool proofps_dd::PlayerHandling::handlePlayerFinancialServicePutBountyReq(
     Player& sender,
     const int& nAmount,
-    const int& iTargetConnHandleServerside)
+    const int& iTargetConnHandleServersideAsInt)
 {
-    if (iTargetConnHandleServerside < 0)
-    {
-        getConsole().EOLn("PlayerHandling::%s(): ERROR: INVALID iTargetConnHandleServerside: %d!", __func__, iTargetConnHandleServerside);
-        return false;
-    }
-
-    const auto iTarget = static_cast<pge_network::PgeNetworkConnectionHandle>(iTargetConnHandleServerside);
+    const auto iTarget = static_cast<pge_network::PgeNetworkConnectionHandle>(iTargetConnHandleServersideAsInt);
     const auto itTarget = m_mapPlayers.find(iTarget);
     if (m_mapPlayers.end() == itTarget)
     {

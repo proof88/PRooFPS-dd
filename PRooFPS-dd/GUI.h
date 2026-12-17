@@ -481,9 +481,10 @@ namespace proofps_dd
             const float& fBtnHeight,
             const float& fWindowWidth,
             const Player& currentPlayer);
-        static int getServerSideConnHandleByComboboxItemIndex(
+        static bool getServerSideConnHandleByComboboxItemIndex(
             int iSelectedItemPlayersListForMoneySendComboBox,
-            const std::string& playersListForMoneySendComboBox);
+            const std::string& playersListForMoneySendComboBox,
+            pge_network::PgeNetworkConnectionHandle& connHandle);
         static bool processBuyMenuServicesPageSendMoneyOrPutBounty(
             pge_network::PgePacket& pktUserInGameMenuCmd,
             const BuyMenuServiceAction& eSelectedAction,

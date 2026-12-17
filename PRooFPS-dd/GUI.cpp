@@ -3852,19 +3852,21 @@ proofps_dd::GUI::BuyMenuServiceAction proofps_dd::GUI::getBuyMenuServicesPageSel
 /**
 * @param  iSelectedItemPlayersListForMoneySendComboBox Index if player name within the given string.
 * @param  playersListForMoneySendComboBox              List of zero-terminated strings of player names.
-* 
-* @return Server-side connection handle of the player whos name is at the
-*         specified indexed position in the given string, casted to signed int.
-*         -1 on error.
+* @param  connHandle                                   Outgoing: Server-side connection handle of the
+*                                                      player whose name is at the specified indexed position
+*                                                      in the given string, casted to signed int.
+*                                                      Valid only if the function returned true.
+* @return True if server-side connection handle has been found, false otherwise.
 */
-int proofps_dd::GUI::getServerSideConnHandleByComboboxItemIndex(
+bool proofps_dd::GUI::getServerSideConnHandleByComboboxItemIndex(
     int iSelectedItemPlayersListComboBox,
-    const std::string& playersListComboBox)
+    const std::string& playersListComboBox,
+    pge_network::PgeNetworkConnectionHandle& connHandle)
 {
     if (playersListComboBox.empty())
     {
         // silent ignore
-        return -1;
+        return false;
     }
 
     assert(m_pMapPlayers);
@@ -3873,7 +3875,7 @@ int proofps_dd::GUI::getServerSideConnHandleByComboboxItemIndex(
         (iSelectedItemPlayersListComboBox >= static_cast<int>(m_pMapPlayers->size())))
     {
         getConsole().EOLn("%s: ERROR: invalid index: %d!", __func__, iSelectedItemPlayersListComboBox);
-        return -1;
+        return false;
     }
 
     int iCurrentItemIndex = 0;
@@ -3888,19 +3890,20 @@ int proofps_dd::GUI::getServerSideConnHandleByComboboxItemIndex(
     if ( sFoundPlayerName.empty() /* *p == '\0' */)
     {
         getConsole().EOLn("%s: ERROR: invalid index: %d!", __func__, iSelectedItemPlayersListComboBox);
-        return -1;
+        return false;
     }
 
     for (const auto& connHandlePlayerPair : *m_pMapPlayers)
     {
         if (connHandlePlayerPair.second.getName() == sFoundPlayerName)
         {
-            return static_cast<int>(connHandlePlayerPair.first);
+            connHandle = static_cast<pge_network::PgeNetworkConnectionHandle>(connHandlePlayerPair.first);
+            return true;
         }
     }
     
     getConsole().EOLn("%s: ERROR: not found name for index: %d!", __func__, iSelectedItemPlayersListComboBox);
-    return -1;
+    return false;
 }
 
 bool proofps_dd::GUI::processBuyMenuServicesPageSendMoneyOrPutBounty(
@@ -3911,32 +3914,37 @@ bool proofps_dd::GUI::processBuyMenuServicesPageSendMoneyOrPutBounty(
     assert(eSelectedAction == BuyMenuServiceAction::SendMoney ||
         (eSelectedAction == BuyMenuServiceAction::PutBounty));
 
-    int iRecipientServerSideConnHandle = -1;
+    bool bSuccess = false;
+    pge_network::PgeNetworkConnectionHandle iRecipientServerSideConnHandle{};
 
     switch (eSelectedAction)
     {
     case BuyMenuServiceAction::SendMoney:
-        iRecipientServerSideConnHandle =
+        bSuccess =
             getServerSideConnHandleByComboboxItemIndex(
                 m_iSelectedItemPlayersListForMoneySendComboBox,
-                m_playersListForMoneySendComboBox);
+                m_playersListForMoneySendComboBox,
+                iRecipientServerSideConnHandle);
 
         break;
     case BuyMenuServiceAction::PutBounty:
-        iRecipientServerSideConnHandle =
+        bSuccess =
             getServerSideConnHandleByComboboxItemIndex(
                 m_iSelectedItemPlayersListForBountyPutComboBox,
-                m_playersListForBountyPutComboBox);
+                m_playersListForBountyPutComboBox,
+                iRecipientServerSideConnHandle);
         break;
     }
 
-    if (iRecipientServerSideConnHandle < 0)
+    if (!bSuccess)
     {
-        getConsole().EOLn("GUI::%s(): ERROR: iRecipientServerSideConnHandle: %d!", __func__, iRecipientServerSideConnHandle);
+        getConsole().EOLn("GUI::%s(): ERROR: not found target player!", __func__);
         return false;
     }
 
-    proofps_dd::MsgUserInGameMenuCmd::setBuyMenuServiceRecipient(pktUserInGameMenuCmd, iRecipientServerSideConnHandle);
+    // iRecipientServerSideConnHandle is valid here
+
+    proofps_dd::MsgUserInGameMenuCmd::setBuyMenuServiceRecipient(pktUserInGameMenuCmd, static_cast<int>(iRecipientServerSideConnHandle));
     proofps_dd::MsgUserInGameMenuCmd::setBuyMenuServiceAmount(pktUserInGameMenuCmd, nPrice);
 
     return true;
