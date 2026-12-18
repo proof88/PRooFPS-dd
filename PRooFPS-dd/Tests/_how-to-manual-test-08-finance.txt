@@ -117,8 +117,6 @@
       - The targeted enemy shall be marked as having bounty: in the Minimap and also its player object so other
         players can clearly see who has bounty on their head (hovering the X-Hair on the target shall also show
         amount of bounty but only if it is non-zero).
-      - A textual notification shall appear in the Server notifications list to all players about the fact of
-        the put bounty. The targeted player shall also receive specific message about bounty on their head.
       - A permanent Bounty Warning text in red will appear on the target player's HUD as long as they have bounty
         placed on their head. This shall be also visible when this player is being spectated by other player.
       - If the targeted player is killed by someone (not died by falling or suicide) then the killer shall receive the
