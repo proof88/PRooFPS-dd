@@ -67,6 +67,7 @@ From the main menu, you can either start a new server or join to an existing one
 **Misc**
 
  - **B:** show/hide Buy menu (only if Finance option is enabled);
+ - **.:** (dot key) buy ammo for the current weapon;
  - **E:** toggle/use current inventory item;
  - **TAB:** show frag table, server config, client live network data;
  - **M:** enter spectator mode or select team;
