@@ -773,6 +773,23 @@ proofps_dd::PureObject3dInOutSlider& proofps_dd::GUI::getSlidingProof88Laugh()
     return m_pSlidingProof88Laugh;
 }
 
+bool proofps_dd::GUI::sendWeaponBuyRequestToServer(
+    const proofps_dd::Player& player,
+    const Weapon& wpn)
+{
+    try
+    {
+        const auto eMapItemType = player.getMapItemTypeByWeaponInstance(wpn);
+        return processBuyMenuBuyPageSelectedItemType(static_cast<int>(eMapItemType), player);
+    }
+    catch (const std::exception& /*e*/)
+    {
+        // knife is not map item thus it can also throw
+        //getConsole().EOLn("%s: ERROR: getMapItemTypeByWeaponInstance() threw for wpn %s: %s!", __func__, wpn.getName(), e.what());
+    }
+    return false;
+}
+
 
 // ############################## PROTECTED ##############################
 

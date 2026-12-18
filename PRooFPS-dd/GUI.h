@@ -205,6 +205,10 @@ namespace proofps_dd
         void updateNonDearImGuiElements();
         PureObject3dInOutSlider& getSlidingProof88Laugh();
 
+        bool sendWeaponBuyRequestToServer(
+            const proofps_dd::Player& player,
+            const Weapon& wpn);
+
     protected:
 
     private:

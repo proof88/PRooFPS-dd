@@ -749,6 +749,15 @@ proofps_dd::InputHandling::PlayerAppActionRequest proofps_dd::InputHandling::cli
         }
     }
 
+    if (m_pge.getInput().getKeyboard().isKeyPressedOnce(VK_OEM_PERIOD))
+    {
+        if (gameMode.isMarketOpen(config.isFinanceEnabled(), config.getMarketOpenDurationSecs()) &&
+            player.getWeaponManager().getCurrentWeapon())
+        {
+            m_gui.sendWeaponBuyRequestToServer(player, *player.getWeaponManager().getCurrentWeapon());
+        }
+    }
+
     if (bRequireKeyUpBeforeAcceptingPlayerInput ||
         (m_gui.getInGameMenuState() != GUI::InGameMenuState::None))
     {
