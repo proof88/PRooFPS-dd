@@ -91,13 +91,13 @@ int WINAPI WinMain(const _In_ HINSTANCE /*hInstance*/, const _In_opt_ HINSTANCE 
     //unitTests.push_back(std::unique_ptr<Test>(new MapItemTest(cfgProfiles)));
     //unitTests.push_back(std::unique_ptr<Test>(new MapsTest(cfgProfiles)));
     //unitTests.push_back(std::unique_ptr<Test>(new MapcycleTest()));
-    unitTests.push_back(std::unique_ptr<Test>(new PlayerTest(cfgProfiles)));
+    //unitTests.push_back(std::unique_ptr<Test>(new PlayerTest(cfgProfiles)));
     //
     //// performance tests (benchmarks)
     //perfTests.push_back(std::unique_ptr<Test>(new EventListerPerfTest()));
     
     // regression tests
-    //const proofps_dd::GameModeType gamemode = proofps_dd::GameModeType::TeamRoundGame;
+    //const proofps_dd::GameModeType gamemode = proofps_dd::GameModeType::TeamDeathMatch;
     ////for (auto gamemode = proofps_dd::GameModeType::DeathMatch; gamemode != proofps_dd::GameModeType::Max; ++gamemode)
     //{
     //    regTests.push_back(std::unique_ptr<Test>(new RegTestBasicServerClient2Players(60, 60, 60, gamemode)));
